@@ -1,7 +1,7 @@
 {
   "name": "@joai/sdk",
   "version": "18.1.0",
-  "description": "JoAi public API SDK \u2014 build with your AI agents",
+  "description": "JoAi public API SDK — build with your AI agents",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.mjs",
@@ -51,6 +51,9 @@
   },
   "devDependencies": {
     "tsdown": "^0.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/jest": "^30.0.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.6"
   }
 }
