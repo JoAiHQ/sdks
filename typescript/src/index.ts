@@ -199,14 +199,6 @@ export { ChallengesResource } from './resources/challenges.ts'
 export { CoursesResource } from './resources/courses.ts'
 export { LoyaltyResource } from './resources/loyalty.ts'
 export { InstallsResource } from './resources/installs.ts'
-export { MobileResource } from './resources/mobile.ts'
-export type {
-  MobileDevice,
-  MobileDeviceApp,
-  MobileDeviceRegisterPayload,
-  MobilePlatform,
-  MobilePushProvider,
-} from './resources/mobile.ts'
 export { MetricsResource } from './resources/metrics.ts'
 export { AnalyticsResource } from './resources/analytics.ts'
 export { StoreResource } from './resources/store.ts'

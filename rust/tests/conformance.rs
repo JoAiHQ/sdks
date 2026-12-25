@@ -7870,58 +7870,6 @@ async fn request_conformance_20() {
             "missions.resume body"
         );
     }
-    client
-        .mobile()
-        .delete_device(serde_json::json!("__a0__"))
-        .await
-        .unwrap();
-    {
-        let req = rx.recv().unwrap();
-        assert_eq!(req.method, "DELETE", "mobile.deleteDevice method");
-        assert_eq!(
-            req.path, "/v1/mobile/devices/__a0__",
-            "mobile.deleteDevice path"
-        );
-        assert_eq!(req.body, None, "mobile.deleteDevice body");
-    }
-    client.mobile().list_devices().await.unwrap();
-    {
-        let req = rx.recv().unwrap();
-        assert_eq!(req.method, "GET", "mobile.listDevices method");
-        assert_eq!(req.path, "/v1/mobile/devices", "mobile.listDevices path");
-        assert_eq!(req.body, None, "mobile.listDevices body");
-    }
-    client.mobile().register_device(serde_json::json!({"token":"__a0_token__","provider":"__a0_provider__","platform":"__a0_platform__","app":"__a0_app__","pushEnabled":"__a0_pushEnabled__","deviceId":"__a0_deviceId__","locale":"__a0_locale__","appVersion":"__a0_appVersion__","deviceModel":"__a0_deviceModel__","osVersion":"__a0_osVersion__"})).await.unwrap();
-    {
-        let req = rx.recv().unwrap();
-        assert_eq!(req.method, "POST", "mobile.registerDevice method");
-        assert_eq!(req.path, "/v1/mobile/devices", "mobile.registerDevice path");
-        assert_eq!(
-            req.body,
-            Some(
-                serde_json::json!({"token":"__a0_token__","provider":"__a0_provider__","platform":"__a0_platform__","app":"__a0_app__","pushEnabled":"__a0_pushEnabled__","deviceId":"__a0_deviceId__","locale":"__a0_locale__","appVersion":"__a0_appVersion__","deviceModel":"__a0_deviceModel__","osVersion":"__a0_osVersion__"})
-            ),
-            "mobile.registerDevice body"
-        );
-    }
-    client
-        .mobile()
-        .unregister_device(serde_json::json!("__a0__"))
-        .await
-        .unwrap();
-    {
-        let req = rx.recv().unwrap();
-        assert_eq!(req.method, "POST", "mobile.unregisterDevice method");
-        assert_eq!(
-            req.path, "/v1/mobile/devices/unregister",
-            "mobile.unregisterDevice path"
-        );
-        assert_eq!(
-            req.body,
-            Some(serde_json::json!({"token":"__a0__"})),
-            "mobile.unregisterDevice body"
-        );
-    }
     client.notifications().get_agent_settings().await.unwrap();
     {
         let req = rx.recv().unwrap();

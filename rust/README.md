@@ -99,7 +99,7 @@ Resources are available as accessors on `JoAiClient` and map to the TypeScript S
 ```rust
 let agents = client.agents().list(None).await?;
 let courses = client.courses().list(None).await?;
-let devices = client.mobile().list_devices().await?;
+let installs = client.installs().list(None).await?;
 ```
 
 Generated resource methods live in `src/resources/api.rs`; multipart, binary and local helpers (such as media attach/upload, voice transcription and analytics snippets) live in `src/resources/extras.rs`. Typed auth, team and staff helpers live in their own resource modules.

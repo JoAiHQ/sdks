@@ -43,7 +43,6 @@ import { ChallengesResource } from './resources/challenges.ts'
 import { CoursesResource } from './resources/courses.ts'
 import { LoyaltyResource } from './resources/loyalty.ts'
 import { InstallsResource } from './resources/installs.ts'
-import { MobileResource } from './resources/mobile.ts'
 import { StoreResource } from './resources/store.ts'
 import { MediaResource } from './resources/media.ts'
 import { MetricsResource } from './resources/metrics.ts'
@@ -201,7 +200,6 @@ export class JoAiClient {
   readonly courses: CoursesResource
   readonly loyalty: LoyaltyResource
   readonly installs: InstallsResource
-  readonly mobile: MobileResource
   readonly store: StoreResource
   readonly media: MediaResource
   readonly metrics: MetricsResource
@@ -298,7 +296,6 @@ export class JoAiClient {
     this.courses = new CoursesResource(this.http)
     this.loyalty = new LoyaltyResource(this.http)
     this.installs = new InstallsResource(this.http)
-    this.mobile = new MobileResource(this.http)
     this.store = new StoreResource(this.http)
     this.media = new MediaResource(this.http)
     this.metrics = new MetricsResource(this.http)

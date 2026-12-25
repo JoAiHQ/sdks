@@ -1,5 +1,11 @@
 # @joai/sdk
 
+## 18.1.1
+
+### Patch Changes
+
+- Remove the `mobile` device resource; native app push registrations use the shared `installs` resource (`POST /v1/installs`, `POST /v1/installs/opt-out`).
+
 ## 18.0.4
 
 ### Patch Changes

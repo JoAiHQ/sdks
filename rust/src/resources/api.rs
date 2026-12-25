@@ -15606,122 +15606,6 @@ impl MissionsResource {
 }
 
 #[derive(Clone)]
-pub struct MobileResource(pub Resource);
-
-impl MobileResource {
-    pub async fn delete_device(&self, id: Value) -> Result<Value> {
-        let url = render_url(
-            "mobile/devices/__a0__",
-            &[("__a0__", value_string(&(id.clone())))],
-        );
-        self.0.request_dynamic("DELETE", &url, None).await
-    }
-    pub async fn list_devices(&self) -> Result<Value> {
-        let url = "mobile/devices";
-        self.0.request_dynamic("GET", &url, None).await
-    }
-    pub async fn register_device(&self, data: Value) -> Result<Value> {
-        let url = render_url(
-            "mobile/devices",
-            &[
-                (
-                    "__a0_token__",
-                    value_string(&(data.clone()).get("token").cloned().unwrap_or(Value::Null)),
-                ),
-                (
-                    "__a0_provider__",
-                    value_string(
-                        &(data.clone())
-                            .get("provider")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_platform__",
-                    value_string(
-                        &(data.clone())
-                            .get("platform")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_app__",
-                    value_string(&(data.clone()).get("app").cloned().unwrap_or(Value::Null)),
-                ),
-                (
-                    "__a0_pushEnabled__",
-                    value_string(
-                        &(data.clone())
-                            .get("pushEnabled")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_deviceId__",
-                    value_string(
-                        &(data.clone())
-                            .get("deviceId")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_locale__",
-                    value_string(&(data.clone()).get("locale").cloned().unwrap_or(Value::Null)),
-                ),
-                (
-                    "__a0_appVersion__",
-                    value_string(
-                        &(data.clone())
-                            .get("appVersion")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_deviceModel__",
-                    value_string(
-                        &(data.clone())
-                            .get("deviceModel")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-                (
-                    "__a0_osVersion__",
-                    value_string(
-                        &(data.clone())
-                            .get("osVersion")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                ),
-            ],
-        );
-        self.0.request_dynamic("POST", &url, Some(render_json(serde_json::from_str("{\"token\":\"__a0_token__\",\"provider\":\"__a0_provider__\",\"platform\":\"__a0_platform__\",\"app\":\"__a0_app__\",\"pushEnabled\":\"__a0_pushEnabled__\",\"deviceId\":\"__a0_deviceId__\",\"locale\":\"__a0_locale__\",\"appVersion\":\"__a0_appVersion__\",\"deviceModel\":\"__a0_deviceModel__\",\"osVersion\":\"__a0_osVersion__\"}").unwrap_or(Value::Null), &[("__a0_token__", (data.clone()).get("token").cloned().unwrap_or(Value::Null)), ("__a0_provider__", (data.clone()).get("provider").cloned().unwrap_or(Value::Null)), ("__a0_platform__", (data.clone()).get("platform").cloned().unwrap_or(Value::Null)), ("__a0_app__", (data.clone()).get("app").cloned().unwrap_or(Value::Null)), ("__a0_pushEnabled__", (data.clone()).get("pushEnabled").cloned().unwrap_or(Value::Null)), ("__a0_deviceId__", (data.clone()).get("deviceId").cloned().unwrap_or(Value::Null)), ("__a0_locale__", (data.clone()).get("locale").cloned().unwrap_or(Value::Null)), ("__a0_appVersion__", (data.clone()).get("appVersion").cloned().unwrap_or(Value::Null)), ("__a0_deviceModel__", (data.clone()).get("deviceModel").cloned().unwrap_or(Value::Null)), ("__a0_osVersion__", (data.clone()).get("osVersion").cloned().unwrap_or(Value::Null))]))).await
-    }
-    pub async fn unregister_device(&self, token: Value) -> Result<Value> {
-        let url = render_url(
-            "mobile/devices/unregister",
-            &[("__a0__", value_string(&(token.clone())))],
-        );
-        self.0
-            .request_dynamic(
-                "POST",
-                &url,
-                Some(render_json(
-                    serde_json::from_str("{\"token\":\"__a0__\"}").unwrap_or(Value::Null),
-                    &[("__a0__", (token.clone()))],
-                )),
-            )
-            .await
-    }
-}
-
-#[derive(Clone)]
 pub struct NotificationsResource(pub Resource);
 
 impl NotificationsResource {
@@ -22872,11 +22756,6 @@ impl crate::JoAiClient {
         crate::resources::api::MissionsResource(crate::resources::Resource::new(
             std::sync::Arc::new(self.clone()),
         ))
-    }
-    pub fn mobile(&self) -> crate::resources::api::MobileResource {
-        crate::resources::api::MobileResource(crate::resources::Resource::new(std::sync::Arc::new(
-            self.clone(),
-        )))
     }
     pub fn notifications(&self) -> crate::resources::api::NotificationsResource {
         crate::resources::api::NotificationsResource(crate::resources::Resource::new(

@@ -1,6 +1,6 @@
 {
   "name": "@joai/sdk",
-  "version": "18.1.0",
+  "version": "18.1.1",
   "description": "JoAi public API SDK — build with your AI agents",
   "license": "MIT",
   "type": "module",
