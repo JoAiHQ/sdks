@@ -1,0 +1,10 @@
+{
+  "name": "@joai/sdks",
+  "private": true,
+  "scripts": {
+    "parity:extract": "node tools/extract-surface.mjs",
+    "parity:check": "node tools/extract-surface.mjs && node tools/extract-rust-surface.mjs && node tools/check-parity.mjs",
+    "test:typescript": "npm --prefix typescript test -- --runInBand",
+    "build:typescript": "npm --prefix typescript run build"
+  }
+}

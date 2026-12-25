@@ -1,0 +1,59 @@
+name: joai-sdks-ci
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+        working-directory: typescript
+      - name: Build
+        run: npm run build
+        working-directory: typescript
+      - name: Test
+        run: npm test -- --runInBand
+        working-directory: typescript
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --manifest-path rust/Cargo.toml -- --check
+      - name: Clippy
+        run: cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --manifest-path rust/Cargo.toml
+
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install TypeScript SDK dependencies
+        run: npm install
+        working-directory: typescript
+      - name: Extract TypeScript surface
+        run: node tools/extract-surface.mjs
+      - name: Verify Rust surface parity
+        run: node tools/extract-rust-surface.mjs && node tools/check-parity.mjs
+      - name: Upload parity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-parity-report
+          path: contract/parity-report.json

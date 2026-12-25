@@ -1,0 +1,48 @@
+name: joai-sdks-release
+
+on:
+  push:
+    tags:
+      - 'typescript-v*'
+      - 'rust-v*'
+      - 'v*'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - run: node tools/extract-surface.mjs && node tools/extract-rust-surface.mjs && node tools/check-parity.mjs
+      - run: npm install && npm run build && npm test -- --runInBand
+        working-directory: typescript
+      - run: cargo test --manifest-path rust/Cargo.toml
+
+  publish-typescript:
+    needs: verify
+    if: startsWith(github.ref_name, 'typescript-v') || startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install && npm run build && npm publish --access public
+        working-directory: typescript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish-rust:
+    needs: verify
+    if: startsWith(github.ref_name, 'rust-v') || startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo publish --manifest-path rust/Cargo.toml
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

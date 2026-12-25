@@ -1,0 +1,56 @@
+{
+  "name": "@joai/sdk",
+  "version": "18.1.0",
+  "description": "JoAi public API SDK \u2014 build with your AI agents",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.mts"
+    },
+    "./server": {
+      "import": "./dist/server.mjs",
+      "types": "./dist/server.d.mts"
+    },
+    "./bff": {
+      "import": "./dist/bff.mjs",
+      "types": "./dist/bff.d.mts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "joai",
+    "ai",
+    "agents",
+    "sdk",
+    "api"
+  ],
+  "homepage": "https://joai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoAiHQ/sdks"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "jest --config jest.config.js"
+  },
+  "dependencies": {
+    "@joai/core": "^5.7.4",
+    "@joai/warps": "*"
+  },
+  "peerDependencies": {
+    "@joai/core": "^5.7.4"
+  },
+  "devDependencies": {
+    "tsdown": "^0.21.0",
+    "typescript": "^5.9.3"
+  }
+}

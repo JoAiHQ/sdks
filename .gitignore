@@ -1,0 +1,5 @@
+node_modules
+target/
+typescript/node_modules
+typescript/dist/
+contract/
