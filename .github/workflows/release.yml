@@ -16,9 +16,9 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
-      - run: node tools/extract-surface.mjs && node tools/extract-rust-surface.mjs && node tools/check-parity.mjs
       - run: npm install && npm run build && npm test -- --runInBand
         working-directory: typescript
+      - run: node tools/extract-surface.mjs && node tools/extract-rust-surface.mjs && node tools/check-parity.mjs
       - run: cargo test --manifest-path rust/Cargo.toml
 
   publish-typescript:
