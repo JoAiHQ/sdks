@@ -3,7 +3,12 @@ name = "joai-sdk"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/JoAiHQ/sdks"
+homepage = "https://joai.ai"
 description = "JoAi public API SDK for Rust"
+keywords = ["joai", "api", "sdk", "ai", "agents"]
+categories = ["api-bindings"]
 
 [dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
