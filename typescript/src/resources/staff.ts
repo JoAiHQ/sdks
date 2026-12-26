@@ -3,7 +3,7 @@ import type { IHttpService } from '@joai/core'
 export type StaffShiftStatus = 'scheduled' | 'cancelled'
 export type StaffTimeEntryType = 'clock_in' | 'clock_out' | 'break_start' | 'break_end'
 export type StaffAbsenceStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
-export type StaffCorrectionStatus = 'pending' | 'approved' | 'rejected'
+export type StaffCorrectionStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 
 export type StaffShift = {
   id: string
@@ -12,6 +12,8 @@ export type StaffShift = {
   staffName?: string | null
   userName?: string | null
   placeId?: string | null
+  placeName?: string | null
+  open?: boolean
   startsAt: string
   endsAt: string
   note?: string | null
@@ -25,6 +27,8 @@ export type StaffTimeEntry = {
   userId: string
   staffName?: string | null
   userName?: string | null
+  placeId?: string | null
+  placeName?: string | null
   type: StaffTimeEntryType
   occurredAt: string
   clientUuid?: string | null
@@ -58,6 +62,7 @@ export type StaffAbsence = {
   note?: string | null
   managerComment?: string | null
   documentUrl?: string | null
+  hasDocument?: boolean
   decidedAt?: string | null
   createdAt: string
   updatedAt: string
@@ -69,11 +74,18 @@ export type StaffLeaveBalance = {
   name?: string | null
   staffName?: string | null
   userName?: string | null
+  absenceTypeId?: string | null
+  absenceTypeSlug?: string | null
+  absenceTypeName?: string | null
   year: number
   entitlement: number
   carryover: number
   used: number
   remaining: number
+  carryoverExpiresOn?: string | null
+  carryoverExpired?: number
+  types?: StaffLeaveBalance[]
+  balances?: StaffLeaveBalance[]
 }
 
 export type StaffTimeCorrection = {
@@ -84,6 +96,8 @@ export type StaffTimeCorrection = {
   entryId?: string | null
   requestedType?: StaffTimeEntryType | null
   requestedOccurredAt?: string | null
+  requestedPlaceId?: string | null
+  requestedPlaceName?: string | null
   reason: string
   status: StaffCorrectionStatus
   managerComment?: string | null
@@ -97,6 +111,10 @@ export type StaffSettings = {
   workdays: number[]
   holidays: string[]
   country?: string | null
+  timezone?: string | null
+  roundingMinutes?: number
+  weeklyOvertimeThresholdMinutes?: number
+  carryoverExpiry?: string | null
 }
 
 export type StaffTimeEntryInput = {
@@ -104,6 +122,21 @@ export type StaffTimeEntryInput = {
   occurredAt?: string
   clientUuid?: string
   note?: string
+  placeId?: string | null
+}
+
+export type StaffTimesheetRollup = {
+  key: string
+  from: string
+  to: string
+  workedMinutes: number
+  breakMinutes: number
+  entriesCount: number
+  scheduledMinutes: number
+  varianceMinutes: number
+  overtimeMinutes: number
+  absenceDays: number
+  holidayDays: number
 }
 
 export type StaffTimesheetMember = {
@@ -115,6 +148,17 @@ export type StaffTimesheetMember = {
   breakMinutes: number
   entriesCount?: number
   entries?: number
+  scheduledMinutes?: number
+  varianceMinutes?: number
+  overtimeMinutes?: number
+  roundingMinutes?: number
+  absenceDays?: number
+  holidayDays?: number
+  rollups?: {
+    daily?: StaffTimesheetRollup[]
+    weekly?: StaffTimesheetRollup[]
+    monthly?: StaffTimesheetRollup[]
+  }
 }
 
 export type StaffTimesheet = {
@@ -132,6 +176,56 @@ export type StaffTimesheet = {
   workedMinutes?: number
   breakMinutes?: number
   entriesCount?: number
+  scheduledMinutes?: number
+  varianceMinutes?: number
+  overtimeMinutes?: number
+  absenceDays?: number
+  holidayDays?: number
+  rollups?: {
+    daily?: StaffTimesheetRollup[]
+    weekly?: StaffTimesheetRollup[]
+    monthly?: StaffTimesheetRollup[]
+  }
+}
+
+export type StaffShiftTemplate = {
+  id: string
+  name: string
+  placeId?: string | null
+  placeName?: string | null
+  startTime: string
+  endTime: string
+  weekdays: number[]
+  note?: string | null
+  active: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type StaffShiftSwapStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+
+export type StaffShiftSwap = {
+  id: string
+  shiftId?: string | null
+  offeredShiftId?: string | null
+  requestedBy: string
+  requesterName?: string | null
+  targetUserId?: string | null
+  targetName?: string | null
+  status: StaffShiftSwapStatus
+  note?: string | null
+  managerComment?: string | null
+  decidedBy?: string | null
+  decidedAt?: string | null
+  shift?: StaffShift | null
+  offeredShift?: StaffShift | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type StaffShiftBulkResult = {
+  created: StaffShift[]
+  skipped: Array<{ startsAt: string; endsAt: string; reason: string }>
 }
 
 export type StaffToday = {
@@ -149,6 +243,7 @@ export type StaffToday = {
   currentEntry?: StaffTimeEntry | null
   latestEntry?: StaffTimeEntry | null
   since?: string | null
+  workedMinutes?: number
   pendingAbsencesCount?: number
   pendingCorrectionsCount?: number
   pendingAbsences: StaffAbsence[]
@@ -186,16 +281,20 @@ export class StaffResource {
     return this.http.get<StaffShift[]>(`staff/me/shifts${query({ from: params?.from, to: params?.to })}`)
   }
 
-  meTimesheet(params?: { from?: string; to?: string }) {
-    return this.http.get<StaffTimesheet>(`staff/me/timesheet${query({ from: params?.from, to: params?.to })}`)
+  meTimesheet(params?: { from?: string; to?: string; placeId?: string }) {
+    return this.http.get<StaffTimesheet>(`staff/me/timesheet${query({ from: params?.from, to: params?.to, placeId: params?.placeId })}`)
   }
 
   meClock(input: StaffTimeEntryInput) {
     return this.http.post<StaffTimeEntry>('staff/me/time-entries', input)
   }
 
-  meRequestCorrection(data: { entryId?: string; requestedType?: StaffTimeEntryType; requestedOccurredAt?: string; reason: string }) {
+  meRequestCorrection(data: { entryId?: string; requestedType?: StaffTimeEntryType; requestedOccurredAt?: string; placeId?: string; requestedPlaceId?: string; reason: string }) {
     return this.http.post<StaffTimeCorrection>('staff/me/time-corrections', data)
+  }
+
+  meCancelTimeCorrection(id: string) {
+    return this.http.delete<void>(`staff/me/time-corrections/${encodeURIComponent(id)}`)
   }
 
   meAbsences(params?: { year?: number }) {
@@ -205,14 +304,35 @@ export class StaffResource {
   meRequestAbsence(data: {
     absenceTypeId?: string
     absenceTypeSlug?: string
+    slug?: string
     startsOn: string
     endsOn: string
     startHalfDay?: boolean
     endHalfDay?: boolean
     note?: string
     documentUrl?: string
+    document?: File | Blob
   }) {
-    return this.http.post<StaffAbsence>('staff/me/absences', data)
+    const { document, ...fields } = data
+    if (!document) {
+      return this.http.post<StaffAbsence>('staff/me/absences', fields)
+    }
+    const form = new FormData()
+    for (const [key, value] of Object.entries(fields)) {
+      if (value !== undefined && value !== null) form.append(key, String(value))
+    }
+    form.append('document', document)
+    return this.http.post<StaffAbsence>('staff/me/absences', form, { isJson: false })
+  }
+
+  meUploadAbsenceDocument(id: string, document: File | Blob) {
+    const form = new FormData()
+    form.append('document', document)
+    return this.http.post<StaffAbsence>(`staff/me/absences/${encodeURIComponent(id)}/document`, form, { isJson: false })
+  }
+
+  meAbsenceDocument(id: string) {
+    return this.http.download<Blob>(`staff/me/absences/${encodeURIComponent(id)}/document`)
   }
 
   meCancelAbsence(id: string) {
@@ -220,24 +340,48 @@ export class StaffResource {
   }
 
   meLeaveBalances(params?: { year?: number }) {
-    return this.http.get<StaffLeaveBalance[]>(`staff/me/leave-balances${query({ year: params?.year })}`)
+    return this.http.get<StaffLeaveBalance & { balances?: StaffLeaveBalance[] }>(`staff/me/leave-balances${query({ year: params?.year })}`)
   }
 
   meAbsenceTypes() {
     return this.http.get<StaffAbsenceType[]>('staff/me/absence-types')
   }
 
-  // Manager / owner
-
-  listShifts(team: string, params?: { from?: string; to?: string; userId?: string }) {
-    return this.http.get<StaffShift[]>(`${withTeam(team)}/staff/shifts${query({ from: params?.from, to: params?.to, userId: params?.userId })}`)
+  meOpenShifts(params?: { from?: string; to?: string }) {
+    return this.http.get<StaffShift[]>(`staff/me/open-shifts${query({ from: params?.from, to: params?.to })}`)
   }
 
-  createShift(team: string, data: { userId: string; startsAt: string; endsAt: string; placeId?: string | null; note?: string | null }) {
+  meClaimOpenShift(id: string) {
+    return this.http.post<StaffShift>(`staff/me/open-shifts/${encodeURIComponent(id)}/claim`, {})
+  }
+
+  meShiftSwaps(params?: { status?: StaffShiftSwapStatus }) {
+    return this.http.get<StaffShiftSwap[]>(`staff/me/shift-swaps${query({ status: params?.status })}`)
+  }
+
+  meRequestShiftSwap(data: { shiftId: string; targetUserId?: string; offeredShiftId?: string; note?: string }) {
+    return this.http.post<StaffShiftSwap>('staff/me/shift-swaps', data)
+  }
+
+  meCancelShiftSwap(id: string) {
+    return this.http.delete<void>(`staff/me/shift-swaps/${encodeURIComponent(id)}`)
+  }
+
+  // Manager / owner
+
+  listShifts(team: string, params?: { from?: string; to?: string; userId?: string; status?: StaffShiftStatus }) {
+    return this.http.get<StaffShift[]>(`${withTeam(team)}/staff/shifts${query({ from: params?.from, to: params?.to, userId: params?.userId, status: params?.status })}`)
+  }
+
+  createShift(team: string, data: { userId?: string | null; open?: boolean; startsAt: string; endsAt: string; placeId?: string | null; note?: string | null }) {
     return this.http.post<StaffShift>(`${withTeam(team)}/staff/shifts`, data)
   }
 
-  updateShift(team: string, id: string, data: { userId?: string; startsAt?: string; endsAt?: string; placeId?: string | null; note?: string | null; status?: StaffShiftStatus }) {
+  createShiftsBulk(team: string, data: { userId?: string | null; open?: boolean; startsAt: string; endsAt: string; placeId?: string | null; weekdays?: number[]; until?: string; count?: number; note?: string | null }) {
+    return this.http.post<StaffShiftBulkResult>(`${withTeam(team)}/staff/shifts/bulk`, data)
+  }
+
+  updateShift(team: string, id: string, data: { userId?: string | null; open?: boolean; startsAt?: string; endsAt?: string; placeId?: string | null; note?: string | null; status?: StaffShiftStatus }) {
     return this.http.patch<StaffShift>(`${withTeam(team)}/staff/shifts/${encodeURIComponent(id)}`, data)
   }
 
@@ -245,11 +389,43 @@ export class StaffResource {
     return this.http.delete<void>(`${withTeam(team)}/staff/shifts/${encodeURIComponent(id)}`)
   }
 
-  listTimeEntries(team: string, params?: { from?: string; to?: string; userId?: string }) {
-    return this.http.get<StaffTimeEntry[]>(`${withTeam(team)}/staff/time-entries${query({ from: params?.from, to: params?.to, userId: params?.userId })}`)
+  listShiftTemplates(team: string) {
+    return this.http.get<StaffShiftTemplate[]>(`${withTeam(team)}/staff/shift-templates`)
   }
 
-  updateTimeEntry(team: string, id: string, data: { type?: StaffTimeEntryType; occurredAt?: string; note?: string | null }) {
+  createShiftTemplate(team: string, data: { name: string; placeId?: string | null; startTime: string; endTime: string; weekdays: number[]; note?: string | null; active?: boolean }) {
+    return this.http.post<StaffShiftTemplate>(`${withTeam(team)}/staff/shift-templates`, data)
+  }
+
+  updateShiftTemplate(team: string, id: string, data: Partial<{ name: string; placeId: string | null; startTime: string; endTime: string; weekdays: number[]; note: string | null; active: boolean }>) {
+    return this.http.patch<StaffShiftTemplate>(`${withTeam(team)}/staff/shift-templates/${encodeURIComponent(id)}`, data)
+  }
+
+  deleteShiftTemplate(team: string, id: string) {
+    return this.http.delete<void>(`${withTeam(team)}/staff/shift-templates/${encodeURIComponent(id)}`)
+  }
+
+  applyShiftTemplate(team: string, id: string, data: { userId?: string; userIds?: string[]; from: string; to: string; placeId?: string | null }) {
+    return this.http.post<StaffShiftBulkResult>(`${withTeam(team)}/staff/shift-templates/${encodeURIComponent(id)}/apply`, data)
+  }
+
+  listShiftSwaps(team: string, params?: { status?: StaffShiftSwapStatus }) {
+    return this.http.get<StaffShiftSwap[]>(`${withTeam(team)}/staff/shift-swaps${query({ status: params?.status })}`)
+  }
+
+  approveShiftSwap(team: string, id: string, comment?: string) {
+    return this.http.post<StaffShiftSwap>(`${withTeam(team)}/staff/shift-swaps/${encodeURIComponent(id)}/approve`, comment ? { comment } : {})
+  }
+
+  rejectShiftSwap(team: string, id: string, comment?: string) {
+    return this.http.post<StaffShiftSwap>(`${withTeam(team)}/staff/shift-swaps/${encodeURIComponent(id)}/reject`, { comment })
+  }
+
+  listTimeEntries(team: string, params?: { from?: string; to?: string; userId?: string; placeId?: string }) {
+    return this.http.get<StaffTimeEntry[]>(`${withTeam(team)}/staff/time-entries${query({ from: params?.from, to: params?.to, userId: params?.userId, placeId: params?.placeId })}`)
+  }
+
+  updateTimeEntry(team: string, id: string, data: { type?: StaffTimeEntryType; occurredAt?: string; placeId?: string | null; note?: string | null }) {
     return this.http.patch<StaffTimeEntry>(`${withTeam(team)}/staff/time-entries/${encodeURIComponent(id)}`, data)
   }
 
@@ -257,12 +433,12 @@ export class StaffResource {
     return this.http.delete<void>(`${withTeam(team)}/staff/time-entries/${encodeURIComponent(id)}`)
   }
 
-  timesheet(team: string, params?: { from?: string; to?: string; userId?: string }) {
-    return this.http.get<StaffTimesheet>(`${withTeam(team)}/staff/timesheets${query({ from: params?.from, to: params?.to, userId: params?.userId })}`)
+  timesheet(team: string, params?: { from?: string; to?: string; userId?: string; placeId?: string }) {
+    return this.http.get<StaffTimesheet>(`${withTeam(team)}/staff/timesheets${query({ from: params?.from, to: params?.to, userId: params?.userId, placeId: params?.placeId })}`)
   }
 
-  exportTimesheet(team: string, params?: { from?: string; to?: string; userId?: string }) {
-    return this.http.download<Blob>(`${withTeam(team)}/staff/timesheets/export${query({ from: params?.from, to: params?.to, userId: params?.userId })}`)
+  exportTimesheet(team: string, params?: { from?: string; to?: string; userId?: string; placeId?: string; kind?: 'timesheets' | 'absences' | 'holidays' }) {
+    return this.http.download<Blob>(`${withTeam(team)}/staff/timesheets/export${query({ from: params?.from, to: params?.to, userId: params?.userId, placeId: params?.placeId, kind: params?.kind })}`)
   }
 
   listAbsenceTypes(team: string) {
@@ -313,11 +489,11 @@ export class StaffResource {
     return this.http.patch<StaffSettings>(`${withTeam(team)}/staff/settings`, data)
   }
 
-  listLeaveBalances(team: string, params?: { year?: number }) {
-    return this.http.get<StaffLeaveBalance[]>(`${withTeam(team)}/staff/leave-balances${query({ year: params?.year })}`)
+  listLeaveBalances(team: string, params?: { year?: number; absenceTypeId?: string; absenceTypeSlug?: string }) {
+    return this.http.get<StaffLeaveBalance[]>(`${withTeam(team)}/staff/leave-balances${query({ year: params?.year, absenceTypeId: params?.absenceTypeId, absenceTypeSlug: params?.absenceTypeSlug })}`)
   }
 
-  updateLeaveBalance(team: string, memberId: string, data: { year: number; entitlement?: number; carryover?: number }) {
+  updateLeaveBalance(team: string, memberId: string, data: { year: number; absenceTypeId?: string; absenceTypeSlug?: string; entitlement?: number; carryover?: number }) {
     return this.http.put<StaffLeaveBalance>(`${withTeam(team)}/staff/members/${encodeURIComponent(memberId)}/leave-balance`, data)
   }
 }

@@ -139,7 +139,7 @@ impl VoiceResource {
     }
 }
 
-fn file_from_value(value: &Value) -> Option<(String, String, Vec<u8>, String)> {
+pub(crate) fn file_from_value(value: &Value) -> Option<(String, String, Vec<u8>, String)> {
     // Accepts { name, mime, bytes } or { name, mime, base64 } in SDK calls.
     let name = value
         .get("name")

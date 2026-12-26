@@ -1,5 +1,11 @@
 # @joai/sdk
 
+## 18.2.0
+
+### Minor Changes
+
+- Staff workforce management: place-scoped time punches, absence documents and overlap validation, payroll variance/overtime/rounding/rollups, per-type leave balances with carryover expiry, correction withdrawal, bulk shifts, shift templates, open-shift claiming and shift swaps.
+
 ## 18.1.1
 
 ### Patch Changes
