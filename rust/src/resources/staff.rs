@@ -145,6 +145,18 @@ pub struct StaffSettings {
 pub struct StaffResource(pub Resource);
 
 impl StaffResource {
+    async fn get_json(&self, path: &str) -> Result<Value> {
+        Ok(unwrap_data(self.0.get_json(path).await?))
+    }
+    async fn post_json(&self, path: &str, body: Value) -> Result<Value> {
+        Ok(unwrap_data(self.0.post_json(path, body).await?))
+    }
+    async fn put_json(&self, path: &str, body: Value) -> Result<Value> {
+        Ok(unwrap_data(self.0.put_json(path, body).await?))
+    }
+    async fn patch_json(&self, path: &str, body: Value) -> Result<Value> {
+        Ok(unwrap_data(self.0.patch_json(path, body).await?))
+    }
     fn team(&self, path: &str, team: &str) -> String {
         format!("teams/{}/staff/{}", enc(team), path)
     }
@@ -154,42 +166,40 @@ impl StaffResource {
             Some(d) => format!("staff/me/today?date={}", enc(d)),
             None => "staff/me/today".to_string(),
         };
-        self.0.get_json(&path).await
+        self.get_json(&path).await
     }
     pub async fn me_profile(&self) -> Result<Value> {
-        self.0.get_json("staff/me/profile").await
+        self.get_json("staff/me/profile").await
     }
     pub async fn me_shifts(&self, from: Option<&str>, to: Option<&str>) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "staff/me/shifts{}",
-                query(&[("from", from), ("to", to)])
-            ))
-            .await
+        self.get_json(&format!(
+            "staff/me/shifts{}",
+            query(&[("from", from), ("to", to)])
+        ))
+        .await
     }
     pub async fn me_timesheet(&self, from: Option<&str>, to: Option<&str>) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "staff/me/timesheet{}",
-                query(&[("from", from), ("to", to)])
-            ))
-            .await
+        self.get_json(&format!(
+            "staff/me/timesheet{}",
+            query(&[("from", from), ("to", to)])
+        ))
+        .await
     }
     pub async fn me_clock(&self, data: Value) -> Result<StaffTimeEntry> {
-        let raw = self.0.post_json("staff/me/time-entries", data).await?;
+        let raw = self.post_json("staff/me/time-entries", data).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn me_request_correction(&self, data: Value) -> Result<StaffTimeCorrection> {
-        let raw = self.0.post_json("staff/me/time-corrections", data).await?;
+        let raw = self.post_json("staff/me/time-corrections", data).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn me_absences(&self, year: Option<i32>) -> Result<Vec<StaffAbsence>> {
         let q = year.map(|y| format!("?year={y}")).unwrap_or_default();
-        let raw = self.0.get_json(&format!("staff/me/absences{q}")).await?;
+        let raw = self.get_json(&format!("staff/me/absences{q}")).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn me_request_absence(&self, data: Value) -> Result<StaffAbsence> {
-        let raw = self.0.post_json("staff/me/absences", data).await?;
+        let raw = self.post_json("staff/me/absences", data).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn me_cancel_absence(&self, id: &str) -> Result<()> {
@@ -200,14 +210,14 @@ impl StaffResource {
     }
     pub async fn me_leave_balances(&self, year: Option<i32>) -> Result<Value> {
         let q = year.map(|y| format!("?year={y}")).unwrap_or_default();
-        self.0
-            .get_json(&format!("staff/me/leave-balances{q}"))
-            .await
+        self.get_json(&format!("staff/me/leave-balances{q}")).await
     }
     pub async fn me_upload_absence_document(&self, id: &str, file: Value) -> Result<Value> {
         let path = format!("staff/me/absences/{}/document", enc(id));
         let upload = crate::resources::extras::file_from_value(&file);
-        self.0.client.post_multipart(&path, &[], upload).await
+        Ok(unwrap_data(
+            self.0.client.post_multipart(&path, &[], upload).await?,
+        ))
     }
     pub async fn me_absence_document(&self, id: &str) -> Result<Vec<u8>> {
         let path = format!("staff/me/absences/{}/document", enc(id));
@@ -220,31 +230,28 @@ impl StaffResource {
         Ok(())
     }
     pub async fn me_open_shifts(&self, from: Option<&str>, to: Option<&str>) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "staff/me/open-shifts{}",
-                query(&[("from", from), ("to", to)])
-            ))
-            .await
+        self.get_json(&format!(
+            "staff/me/open-shifts{}",
+            query(&[("from", from), ("to", to)])
+        ))
+        .await
     }
     pub async fn me_claim_open_shift(&self, id: &str) -> Result<Value> {
-        self.0
-            .post_json(
-                &format!("staff/me/open-shifts/{}/claim", enc(id)),
-                json!({}),
-            )
-            .await
+        self.post_json(
+            &format!("staff/me/open-shifts/{}/claim", enc(id)),
+            json!({}),
+        )
+        .await
     }
     pub async fn me_shift_swaps(&self, status: Option<&str>) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "staff/me/shift-swaps{}",
-                query(&[("status", status)])
-            ))
-            .await
+        self.get_json(&format!(
+            "staff/me/shift-swaps{}",
+            query(&[("status", status)])
+        ))
+        .await
     }
     pub async fn me_request_shift_swap(&self, data: Value) -> Result<Value> {
-        self.0.post_json("staff/me/shift-swaps", data).await
+        self.post_json("staff/me/shift-swaps", data).await
     }
     pub async fn me_cancel_shift_swap(&self, id: &str) -> Result<()> {
         self.0
@@ -253,7 +260,7 @@ impl StaffResource {
         Ok(())
     }
     pub async fn me_absence_types(&self) -> Result<Vec<StaffAbsenceType>> {
-        let raw = self.0.get_json("staff/me/absence-types").await?;
+        let raw = self.get_json("staff/me/absence-types").await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn list_shifts(
@@ -263,34 +270,29 @@ impl StaffResource {
         to: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("shifts", team),
-                query(&[("from", from), ("to", to), ("userId", user_id)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("shifts", team),
+            query(&[("from", from), ("to", to), ("userId", user_id)])
+        ))
+        .await
     }
     pub async fn create_shifts_bulk(&self, team: &str, data: Value) -> Result<Value> {
-        self.0
-            .post_json(&self.team("shifts/bulk", team), data)
-            .await
+        self.post_json(&self.team("shifts/bulk", team), data).await
     }
     pub async fn list_shift_templates(&self, team: &str) -> Result<Value> {
-        self.0.get_json(&self.team("shift-templates", team)).await
+        self.get_json(&self.team("shift-templates", team)).await
     }
     pub async fn create_shift_template(&self, team: &str, data: Value) -> Result<Value> {
-        self.0
-            .post_json(&self.team("shift-templates", team), data)
+        self.post_json(&self.team("shift-templates", team), data)
             .await
     }
     pub async fn update_shift_template(&self, team: &str, id: &str, data: Value) -> Result<Value> {
-        self.0
-            .patch_json(
-                &self.team(&format!("shift-templates/{}", enc(id)), team),
-                data,
-            )
-            .await
+        self.patch_json(
+            &self.team(&format!("shift-templates/{}", enc(id)), team),
+            data,
+        )
+        .await
     }
     pub async fn delete_shift_template(&self, team: &str, id: &str) -> Result<()> {
         self.0
@@ -299,21 +301,19 @@ impl StaffResource {
         Ok(())
     }
     pub async fn apply_shift_template(&self, team: &str, id: &str, data: Value) -> Result<Value> {
-        self.0
-            .post_json(
-                &self.team(&format!("shift-templates/{}/apply", enc(id)), team),
-                data,
-            )
-            .await
+        self.post_json(
+            &self.team(&format!("shift-templates/{}/apply", enc(id)), team),
+            data,
+        )
+        .await
     }
     pub async fn list_shift_swaps(&self, team: &str, status: Option<&str>) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("shift-swaps", team),
-                query(&[("status", status)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("shift-swaps", team),
+            query(&[("status", status)])
+        ))
+        .await
     }
     pub async fn approve_shift_swap(
         &self,
@@ -324,12 +324,11 @@ impl StaffResource {
         let body = comment
             .map(|c| json!({ "comment": c }))
             .unwrap_or_else(|| json!({}));
-        self.0
-            .post_json(
-                &self.team(&format!("shift-swaps/{}/approve", enc(id)), team),
-                body,
-            )
-            .await
+        self.post_json(
+            &self.team(&format!("shift-swaps/{}/approve", enc(id)), team),
+            body,
+        )
+        .await
     }
     pub async fn reject_shift_swap(
         &self,
@@ -337,20 +336,18 @@ impl StaffResource {
         id: &str,
         comment: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .post_json(
-                &self.team(&format!("shift-swaps/{}/reject", enc(id)), team),
-                json!({ "comment": comment }),
-            )
-            .await
+        self.post_json(
+            &self.team(&format!("shift-swaps/{}/reject", enc(id)), team),
+            json!({ "comment": comment }),
+        )
+        .await
     }
     pub async fn create_shift(&self, team: &str, data: Value) -> Result<StaffShift> {
-        let raw = self.0.post_json(&self.team("shifts", team), data).await?;
+        let raw = self.post_json(&self.team("shifts", team), data).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn update_shift(&self, team: &str, id: &str, data: Value) -> Result<StaffShift> {
         let raw = self
-            .0
             .patch_json(&self.team(&format!("shifts/{}", enc(id)), team), data)
             .await?;
         Ok(serde_json::from_value(raw)?)
@@ -368,13 +365,12 @@ impl StaffResource {
         to: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("time-entries", team),
-                query(&[("from", from), ("to", to), ("userId", user_id)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("time-entries", team),
+            query(&[("from", from), ("to", to), ("userId", user_id)])
+        ))
+        .await
     }
     pub async fn update_time_entry(
         &self,
@@ -383,7 +379,6 @@ impl StaffResource {
         data: Value,
     ) -> Result<StaffTimeEntry> {
         let raw = self
-            .0
             .patch_json(&self.team(&format!("time-entries/{}", enc(id)), team), data)
             .await?;
         Ok(serde_json::from_value(raw)?)
@@ -401,13 +396,12 @@ impl StaffResource {
         to: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("timesheets", team),
-                query(&[("from", from), ("to", to), ("userId", user_id)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("timesheets", team),
+            query(&[("from", from), ("to", to), ("userId", user_id)])
+        ))
+        .await
     }
     pub async fn export_timesheet(
         &self,
@@ -416,21 +410,19 @@ impl StaffResource {
         to: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("timesheets/export", team),
-                query(&[("from", from), ("to", to), ("userId", user_id)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("timesheets/export", team),
+            query(&[("from", from), ("to", to), ("userId", user_id)])
+        ))
+        .await
     }
     pub async fn list_absence_types(&self, team: &str) -> Result<Vec<StaffAbsenceType>> {
-        let raw = self.0.get_json(&self.team("absence-types", team)).await?;
+        let raw = self.get_json(&self.team("absence-types", team)).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn create_absence_type(&self, team: &str, data: Value) -> Result<StaffAbsenceType> {
         let raw = self
-            .0
             .post_json(&self.team("absence-types", team), data)
             .await?;
         Ok(serde_json::from_value(raw)?)
@@ -442,7 +434,6 @@ impl StaffResource {
         data: Value,
     ) -> Result<StaffAbsenceType> {
         let raw = self
-            .0
             .patch_json(
                 &self.team(&format!("absence-types/{}", enc(id)), team),
                 data,
@@ -464,18 +455,17 @@ impl StaffResource {
         to: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("absences", team),
-                query(&[
-                    ("status", status),
-                    ("from", from),
-                    ("to", to),
-                    ("userId", user_id)
-                ])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("absences", team),
+            query(&[
+                ("status", status),
+                ("from", from),
+                ("to", to),
+                ("userId", user_id)
+            ])
+        ))
+        .await
     }
     pub async fn approve_absence(
         &self,
@@ -487,7 +477,6 @@ impl StaffResource {
             .map(|c| json!({ "comment": c }))
             .unwrap_or_else(|| json!({}));
         let raw = self
-            .0
             .post_json(
                 &self.team(&format!("absences/{}/approve", enc(id)), team),
                 body,
@@ -502,7 +491,6 @@ impl StaffResource {
         comment: Option<&str>,
     ) -> Result<StaffAbsence> {
         let raw = self
-            .0
             .post_json(
                 &self.team(&format!("absences/{}/reject", enc(id)), team),
                 json!({ "comment": comment }),
@@ -523,13 +511,12 @@ impl StaffResource {
         status: Option<&str>,
         user_id: Option<&str>,
     ) -> Result<Value> {
-        self.0
-            .get_json(&format!(
-                "{}{}",
-                self.team("time-corrections", team),
-                query(&[("status", status), ("userId", user_id)])
-            ))
-            .await
+        self.get_json(&format!(
+            "{}{}",
+            self.team("time-corrections", team),
+            query(&[("status", status), ("userId", user_id)])
+        ))
+        .await
     }
     pub async fn approve_time_correction(
         &self,
@@ -541,7 +528,6 @@ impl StaffResource {
             .map(|c| json!({ "comment": c }))
             .unwrap_or_else(|| json!({}));
         let raw = self
-            .0
             .post_json(
                 &self.team(&format!("time-corrections/{}/approve", enc(id)), team),
                 body,
@@ -556,7 +542,6 @@ impl StaffResource {
         comment: Option<&str>,
     ) -> Result<StaffTimeCorrection> {
         let raw = self
-            .0
             .post_json(
                 &self.team(&format!("time-corrections/{}/reject", enc(id)), team),
                 json!({ "comment": comment }),
@@ -565,14 +550,11 @@ impl StaffResource {
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn settings(&self, team: &str) -> Result<StaffSettings> {
-        let raw = self.0.get_json(&self.team("settings", team)).await?;
+        let raw = self.get_json(&self.team("settings", team)).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn update_settings(&self, team: &str, data: Value) -> Result<StaffSettings> {
-        let raw = self
-            .0
-            .patch_json(&self.team("settings", team), data)
-            .await?;
+        let raw = self.patch_json(&self.team("settings", team), data).await?;
         Ok(serde_json::from_value(raw)?)
     }
     pub async fn list_leave_balances(
@@ -582,7 +564,6 @@ impl StaffResource {
     ) -> Result<Vec<StaffLeaveBalance>> {
         let q = year.map(|y| format!("?year={y}")).unwrap_or_default();
         let raw = self
-            .0
             .get_json(&format!("{}{q}", self.team("leave-balances", team)))
             .await?;
         Ok(serde_json::from_value(raw)?)
@@ -594,13 +575,19 @@ impl StaffResource {
         data: Value,
     ) -> Result<StaffLeaveBalance> {
         let raw = self
-            .0
             .put_json(
                 &self.team(&format!("members/{}/leave-balance", enc(member_id)), team),
                 data,
             )
             .await?;
         Ok(serde_json::from_value(raw)?)
+    }
+}
+
+fn unwrap_data(value: Value) -> Value {
+    match value {
+        Value::Object(mut map) => map.remove("data").unwrap_or(Value::Object(map)),
+        other => other,
     }
 }
 
