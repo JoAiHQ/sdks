@@ -49,9 +49,41 @@ impl Resource {
     pub(crate) async fn delete_json(&self, path: &str) -> Result<serde_json::Value> {
         self.client.delete(path).await
     }
+    pub(crate) async fn request_typed<T: DeserializeOwned + Default>(
+        &self,
+        verb: &str,
+        url: &str,
+        body: Option<Value>,
+    ) -> Result<T> {
+        let value = self.request_dynamic(verb, url, body).await?;
+        let unwrapped = unwrap_data(value);
+        if unwrapped.is_null() {
+            return Ok(T::default());
+        }
+        Ok(serde_json::from_value(unwrapped)?)
+    }
+
+    /// Executes a request whose response has no typed payload (void endpoints).
+    pub(crate) async fn request_empty(
+        &self,
+        verb: &str,
+        url: &str,
+        body: Option<Value>,
+    ) -> Result<()> {
+        self.request_dynamic(verb, url, body).await?;
+        Ok(())
+    }
+}
+
+pub(crate) fn unwrap_data(value: Value) -> Value {
+    match value {
+        Value::Object(mut map) => map.remove("data").unwrap_or(Value::Object(map)),
+        other => other,
+    }
 }
 
 use crate::Error;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 impl Resource {

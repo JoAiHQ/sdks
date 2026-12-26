@@ -100,12 +100,35 @@ async fn auth_native_session_matches_ts_contract() {
         .await
         .unwrap();
     assert_eq!(session.token, "session");
-    assert_eq!(session.user.name.as_deref(), Some("Anna"));
+    assert_eq!(session.user.name, "Anna");
     let req = rx.recv().unwrap();
     assert_eq!(req.method, "POST");
     assert_eq!(req.path, "/v1/auth/verify");
     let body: Value = serde_json::from_str(&req.body).unwrap();
     assert_eq!(body["token"], "one-time");
+}
+
+#[tokio::test]
+async fn auth_me_includes_profile_image_fields() {
+    let (base, rx) = mock_server(json!({
+        "id": "u1",
+        "name": "Anna",
+        "phone": null,
+        "email": "anna@example.com",
+        "hasProfileImage": true,
+        "profileImageUrl": "https://cdn.example/avatar.png"
+    }));
+    let me = client(&base).auth().me().await.unwrap();
+    assert_eq!(me.name, "Anna");
+    assert_eq!(me.email.as_deref(), Some("anna@example.com"));
+    assert!(me.has_profile_image);
+    assert_eq!(
+        me.profile_image_url.as_deref(),
+        Some("https://cdn.example/avatar.png")
+    );
+    let req = rx.recv().unwrap();
+    assert_eq!(req.method, "GET");
+    assert_eq!(req.path, "/v1/auth/me");
 }
 
 #[tokio::test]
@@ -201,4 +224,136 @@ async fn download_asset_fetches_bytes_from_absolute_url() {
         .await
         .unwrap();
     assert_eq!(bytes, body);
+}
+
+#[tokio::test]
+async fn teams_list_and_access_are_typed() {
+    let (base, rx) = mock_server(json!({
+        "data": [{
+            "slug": "demo",
+            "name": "Demo Team",
+            "logo": "https://cdn.example/logo.png",
+            "permissions": ["team-view"],
+            "access": {"nativeApps": {"staff": true, "scan": false}},
+            "accessCatalog": {"nativeApps": ["staff", "scan"]},
+            "place": {"slug": "hq", "name": {"en": "Headquarters"}, "city": "Wien"}
+        }]
+    }));
+    let teams = client(&base).teams().list().await.unwrap();
+    assert_eq!(teams.len(), 1);
+    let team = &teams[0];
+    assert_eq!(team.slug, "demo");
+    assert!(team.has_permission("team-view"));
+    assert!(team.can_access_native_app("staff"));
+    assert!(!team.can_access_native_app("scan"));
+    assert_eq!(team.place.as_ref().unwrap().slug, "hq");
+    assert_eq!(
+        team.access_catalog.as_ref().unwrap().native_apps.as_deref(),
+        Some(&["staff".to_string(), "scan".to_string()][..])
+    );
+    let req = rx.recv().unwrap();
+    assert_eq!(req.method, "GET");
+    assert_eq!(req.path, "/v1/teams");
+}
+
+#[tokio::test]
+async fn staff_self_service_responses_are_typed() {
+    let (base, _rx) = mock_server(json!({
+        "data": {
+            "date": "2026-12-26",
+            "team": {"slug": "demo", "name": "Demo Team"},
+            "clockState": "clocked_out",
+            "pendingAbsences": [],
+            "pendingCorrections": [],
+            "settings": {"annualVacationDays": 25, "workdays": [1,2,3,4,5], "holidays": []}
+        }
+    }));
+    let today = client(&base).staff().me_today(None).await.unwrap();
+    assert_eq!(today.team.slug, "demo");
+    assert_eq!(today.clock_state, "clocked_out");
+    assert_eq!(today.settings.annual_vacation_days, 25.0);
+
+    let (base, _rx) = mock_server(json!({
+        "data": [{
+            "id": "shift-1",
+            "userId": "u1",
+            "startsAt": "2026-12-26T09:00:00+00:00",
+            "endsAt": "2026-12-26T17:00:00+00:00",
+            "status": "scheduled"
+        }]
+    }));
+    let shifts = client(&base).staff().me_shifts(None, None).await.unwrap();
+    assert_eq!(shifts[0].id, "shift-1");
+    assert_eq!(shifts[0].status, "scheduled");
+}
+
+#[tokio::test]
+async fn generated_resources_return_typed_models() {
+    let (base, _rx) = mock_server(json!({
+        "data": [{
+            "id": "place-1",
+            "slug": "hq",
+            "name": {"en": "Headquarters"},
+            "lat": 48.2,
+            "lng": 16.3
+        }]
+    }));
+    let places = client(&base)
+        .places()
+        .list(Some(json!({"team": "demo"})))
+        .await
+        .unwrap();
+    assert_eq!(places[0].slug, "hq");
+
+    let (base, _rx) = mock_server(json!({"data": {"slug": "p1", "name": {"en": "Product"}}}));
+    let product = client(&base).products().get(json!("p1")).await.unwrap();
+    assert_eq!(product.slug, "p1");
+}
+
+#[tokio::test]
+async fn void_endpoints_tolerate_empty_data_payload() {
+    let (base, _rx) = mock_server(json!({"data": []}));
+    client(&base)
+        .contacts()
+        .delete(json!("contact-1"))
+        .await
+        .unwrap();
+}
+
+#[test]
+fn discriminated_unions_deserialize_by_tag() {
+    use joai_sdk::types::{ChallengeEvaluation, StoreItem};
+
+    let item: StoreItem = serde_json::from_value(json!({
+        "type": "agent",
+        "item": {"uuid": "agent-1", "name": "Ada"}
+    }))
+    .unwrap();
+    assert!(matches!(item, StoreItem::Agent { .. }));
+
+    let eval: ChallengeEvaluation = serde_json::from_value(json!({
+        "policy": "code",
+        "answers": ["42"],
+        "maxAttempts": 3
+    }))
+    .unwrap();
+    match eval {
+        ChallengeEvaluation::Code {
+            answers,
+            max_attempts,
+        } => {
+            assert_eq!(answers, vec!["42"]);
+            assert_eq!(max_attempts, Some(3.0));
+        }
+        other => panic!("unexpected variant: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn null_required_fields_fall_back_to_defaults() {
+    let (base, _rx) = mock_server(json!({"data": {"id": "u1", "name": null, "email": null}}));
+    let user = client(&base).auth().me().await.unwrap();
+    assert_eq!(user.id, "u1");
+    assert_eq!(user.name, "");
+    assert_eq!(user.email, None);
 }

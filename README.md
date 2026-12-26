@@ -11,7 +11,7 @@ Every API method exists in both languages with enforced cross-language parity.
 | [`@joai/sdk`](./typescript) | TypeScript / JavaScript | Node.js 20+, modern browsers, edge runtimes | `@joai/sdk`, `@joai/sdk/bff`, `@joai/sdk/server` |
 | [`joai-sdk`](./rust) | Rust | Tokio async | `joai_sdk` |
 
-Current surface: **87 resources / 844 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
+Current surface: **86 resources / 858 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
 
 ## Installation
 
@@ -55,10 +55,10 @@ async fn main() -> joai_sdk::Result<()> {
     })?;
 
     let teams = client.teams().list().await?;
-    println!("{teams}");
+    println!("{teams:?}");
 
     let today = client.staff().me_today(None).await?;
-    println!("{today}");
+    println!("{today:?}");
     Ok(())
 }
 ```
@@ -78,7 +78,7 @@ async fn main() -> joai_sdk::Result<()> {
 
 Keep API tokens on the server. In browsers, prefer a same-origin BFF (see `@joai/sdk/bff` and `@joai/sdk/server`) or the short-lived token flows exposed by `client.auth`.
 
-All methods return a typed response/result. TypeScript responses are `IAppResponse<T>` values (`ok`, `data`, `errors`, `original`); Rust methods return `joai_sdk::Result<T>` and surface API failures as `joai_sdk::Error::Api { status, message, body }`.
+All methods return a typed response/result. TypeScript responses are `IAppResponse<T>` values (`ok`, `data`, `errors`, `original`); Rust methods return `joai_sdk::Result<T>` with concrete response models from `joai_sdk::types` and surface API failures as `joai_sdk::Error::Api { status, message, body }`.
 
 ## Common patterns
 
@@ -168,7 +168,7 @@ tools/          surface extraction and parity gate scripts
 .github/        CI and tag-driven release workflows
 ```
 
-Rust resource methods live in `rust/src/resources/api.rs`, mirroring the TypeScript-generated surface. Hand-written multipart, download and helper methods live in `rust/src/resources/extras.rs`; typed helpers for auth, teams and staff are in their own modules.
+Rust resource methods live in `rust/src/resources/api.rs`, mirroring the TypeScript-generated surface with typed response models in `rust/src/types.rs` (`joai_sdk::types`). Hand-written multipart, download and helper methods live in `rust/src/resources/extras.rs`; typed helpers for auth, teams and staff are in their own modules.
 
 ## Development
 

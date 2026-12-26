@@ -65,7 +65,7 @@ fn mock_server(expected: usize) -> (String, mpsc::Receiver<Captured>) {
                     break;
                 }
             }
-            let payload = "[]";
+            let payload = "{\"data\":null}";
             let reply = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
                 payload.len(),

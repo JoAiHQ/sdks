@@ -1,8 +1,19 @@
 //! Hand-written resource methods that are not plain JSON HTTP calls
 //! (multipart uploads, binary downloads and local-only helpers).
 use crate::Result;
-use crate::resources::{Resource, render_url, value_string};
+use crate::extra_types::DownloadedMedia;
+use crate::resources::{Resource, render_url, unwrap_data, value_string};
+use crate::types::{AppIngestion, Message, StoreAgent, TranscriptionResponse, WarpUploadBackend};
+use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
+
+fn typed<T: DeserializeOwned + Default>(raw: Value) -> Result<T> {
+    let value = unwrap_data(raw);
+    if value.is_null() {
+        return Ok(T::default());
+    }
+    Ok(serde_json::from_value(value)?)
+}
 
 #[derive(Clone)]
 pub struct VoiceResource(pub Resource);
@@ -14,29 +25,29 @@ impl crate::JoAiClient {
 }
 
 impl super::api::AgentsResource {
-    pub async fn get_public(&self, uuid: Value) -> Result<Value> {
+    pub async fn get_public(&self, uuid: Value) -> Result<StoreAgent> {
         let url = render_url("agents/{uuid}", &[("{uuid}", value_string(&uuid))]);
-        self.0.request_dynamic("GET", &url, None).await
+        self.0.request_typed("GET", &url, None).await
     }
 }
 
 impl super::api::IngestionsResource {
-    pub async fn get_shared(&self, share_token: Value) -> Result<Value> {
+    pub async fn get_shared(&self, share_token: Value) -> Result<AppIngestion> {
         let url = render_url(
             "ingestions/{share_token}",
             &[("{share_token}", value_string(&share_token))],
         );
-        self.0.request_dynamic("GET", &url, None).await
+        self.0.request_typed("GET", &url, None).await
     }
 }
 
 impl super::api::AnalyticsResource {
-    pub async fn get_script_snippet(&self, site_key: Value) -> Result<Value> {
+    pub async fn get_script_snippet(&self, site_key: Value) -> Result<String> {
         let key = value_string(&site_key);
         let base = self.0.client.base_url.trim_end_matches('/');
-        Ok(Value::String(format!(
+        Ok(format!(
             "<script async src=\"{base}/analytics/tracker.js\" data-site=\"{key}\"></script>"
-        )))
+        ))
     }
 }
 
@@ -47,7 +58,7 @@ impl super::api::MediaResource {
         media_id: Value,
         name: Value,
         mime: Value,
-    ) -> Result<Value> {
+    ) -> Result<DownloadedMedia> {
         let path = render_url(
             "media/{media_id}/download",
             &[("{media_id}", value_string(&media_id))],
@@ -57,40 +68,47 @@ impl super::api::MediaResource {
             .client
             .download_bytes(&path, &[("X-Team".to_string(), value_string(&team))])
             .await?;
-        // Return metadata + base64-free byte count as JSON; native clients that need raw bytes can use JoAiClient::download_media.
-        let _ = (name, mime);
-        Ok(json!({ "bytes": bytes.len() }))
+        Ok(DownloadedMedia {
+            name: value_string(&name),
+            mime: value_string(&mime),
+            bytes,
+        })
     }
 }
 
 impl super::api::MessagesResource {
-    pub async fn attach_media(&self, message_id: Value, file: Value) -> Result<Value> {
+    pub async fn attach_media(&self, message_id: Value, file: Value) -> Result<Message> {
         let path = render_url(
             "messages/{message_id}/media",
             &[("{message_id}", value_string(&message_id))],
         );
         let upload = file_from_value(&file);
-        self.0.client.post_multipart(&path, &[], upload).await
+        typed(self.0.client.post_multipart(&path, &[], upload).await?)
     }
 
     pub async fn complete_media_import(
         &self,
         message_id: Value,
         file: Option<Value>,
-    ) -> Result<Value> {
+    ) -> Result<Message> {
         let path = render_url(
             "messages/{message_id}/media-import",
             &[("{message_id}", value_string(&message_id))],
         );
-        match file {
+        let raw = match file {
             Some(value) => {
                 self.0
                     .client
                     .post_multipart(&path, &[], file_from_value(&value))
-                    .await
+                    .await?
             }
-            None => self.0.request_dynamic("POST", &path, Some(json!({}))).await,
-        }
+            None => {
+                self.0
+                    .request_dynamic("POST", &path, Some(json!({})))
+                    .await?
+            }
+        };
+        typed(raw)
     }
 }
 
@@ -101,7 +119,7 @@ impl super::api::WarpsResource {
         field: Value,
         file: Value,
         locale: Option<Value>,
-    ) -> Result<Value> {
+    ) -> Result<WarpUploadBackend> {
         let path = render_url(
             "warps/{identifier}/uploads",
             &[("{identifier}", value_string(&identifier))],
@@ -110,10 +128,12 @@ impl super::api::WarpsResource {
         if let Some(locale) = locale.filter(|v| !v.is_null()) {
             fields.push(("locale".to_string(), value_string(&locale)));
         }
-        self.0
-            .client
-            .post_multipart(&path, &fields, file_from_value(&file))
-            .await
+        typed(
+            self.0
+                .client
+                .post_multipart(&path, &fields, file_from_value(&file))
+                .await?,
+        )
     }
 }
 
@@ -124,7 +144,7 @@ impl VoiceResource {
         audio: Value,
         language: Option<Value>,
         prompt: Option<Value>,
-    ) -> Result<Value> {
+    ) -> Result<TranscriptionResponse> {
         let mut fields = vec![("team".to_string(), value_string(&team_slug))];
         if let Some(language) = language.filter(|v| !v.is_null()) {
             fields.push(("language".to_string(), value_string(&language)));
@@ -132,15 +152,17 @@ impl VoiceResource {
         if let Some(prompt) = prompt.filter(|v| !v.is_null()) {
             fields.push(("prompt".to_string(), value_string(&prompt)));
         }
-        self.0
-            .client
-            .post_multipart("transcribe", &fields, file_from_value(&audio))
-            .await
+        typed(
+            self.0
+                .client
+                .post_multipart("transcribe", &fields, file_from_value(&audio))
+                .await?,
+        )
     }
 }
 
 pub(crate) fn file_from_value(value: &Value) -> Option<(String, String, Vec<u8>, String)> {
-    // Accepts { name, mime, bytes } or { name, mime, base64 } in SDK calls.
+    // Accepts { name, mime, bytes } or { name, mime, text } in SDK calls.
     let name = value
         .get("name")
         .and_then(Value::as_str)
