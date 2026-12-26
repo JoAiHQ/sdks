@@ -32,6 +32,9 @@ describe('StaffResource', () => {
 
     await staff.updateTimeEntry('studio', 'e1', { type: 'clock_out' })
     expect(http.patch).toHaveBeenCalledWith('teams/studio/staff/time-entries/e1', { type: 'clock_out' })
+
+    await staff.cancelAbsence('studio', 'ab-1')
+    expect(http.delete).toHaveBeenCalledWith('teams/studio/staff/absences/ab-1')
   })
 
   it('calls staff self-service endpoints', async () => {

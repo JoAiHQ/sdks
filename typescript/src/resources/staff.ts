@@ -469,6 +469,10 @@ export class StaffResource {
     return this.http.post<StaffAbsence>(`${withTeam(team)}/staff/absences/${encodeURIComponent(id)}/reject`, { comment })
   }
 
+  cancelAbsence(team: string, id: string) {
+    return this.http.delete<StaffAbsence>(`${withTeam(team)}/staff/absences/${encodeURIComponent(id)}`)
+  }
+
   listTimeCorrections(team: string, params?: { status?: StaffCorrectionStatus; userId?: string }) {
     return this.http.get<StaffTimeCorrection[]>(`${withTeam(team)}/staff/time-corrections${query({ status: params?.status, userId: params?.userId })}`)
   }

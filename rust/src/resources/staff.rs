@@ -510,6 +510,13 @@ impl StaffResource {
             .await?;
         Ok(serde_json::from_value(raw)?)
     }
+    pub async fn cancel_absence(&self, team: &str, id: &str) -> Result<StaffAbsence> {
+        let raw = self
+            .0
+            .delete_json(&self.team(&format!("absences/{}", enc(id)), team))
+            .await?;
+        Ok(serde_json::from_value(raw)?)
+    }
     pub async fn list_time_corrections(
         &self,
         team: &str,

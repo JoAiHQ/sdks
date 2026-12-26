@@ -1,5 +1,11 @@
 # @joai/sdk
 
+## 18.2.1
+
+### Patch Changes
+
+- Add manager-side pending absence cancellation (`DELETE /v1/teams/{team}/staff/absences/{absence}`).
+
 ## 18.2.0
 
 ### Minor Changes
