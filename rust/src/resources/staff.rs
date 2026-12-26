@@ -284,12 +284,7 @@ impl StaffResource {
             .post_json(&self.team("shift-templates", team), data)
             .await
     }
-    pub async fn update_shift_template(
-        &self,
-        team: &str,
-        id: &str,
-        data: Value,
-    ) -> Result<Value> {
+    pub async fn update_shift_template(&self, team: &str, id: &str, data: Value) -> Result<Value> {
         self.0
             .patch_json(
                 &self.team(&format!("shift-templates/{}", enc(id)), team),
@@ -303,12 +298,7 @@ impl StaffResource {
             .await?;
         Ok(())
     }
-    pub async fn apply_shift_template(
-        &self,
-        team: &str,
-        id: &str,
-        data: Value,
-    ) -> Result<Value> {
+    pub async fn apply_shift_template(&self, team: &str, id: &str, data: Value) -> Result<Value> {
         self.0
             .post_json(
                 &self.team(&format!("shift-templates/{}/apply", enc(id)), team),
