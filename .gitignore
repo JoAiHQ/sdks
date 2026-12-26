@@ -3,3 +3,4 @@ target/
 typescript/node_modules
 typescript/dist/
 contract/
+.DS_Store
