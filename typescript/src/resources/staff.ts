@@ -110,7 +110,6 @@ export type StaffSettings = {
   annualVacationDays: number
   workdays: number[]
   holidays: string[]
-  country?: string | null
   timezone?: string | null
   roundingMinutes?: number
   weeklyOvertimeThresholdMinutes?: number

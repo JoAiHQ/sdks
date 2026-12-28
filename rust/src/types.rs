@@ -4658,7 +4658,7 @@ pub struct ChallengeRecord {
     pub slug: String,
     #[serde(default)]
     pub status: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default)]
     pub version: Option<f64>,
@@ -6004,7 +6004,7 @@ pub struct CourseRecord {
     pub slug: String,
     #[serde(default)]
     pub status: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default, rename = "currentVersion")]
     pub current_version: Option<CourseVersion>,
@@ -9291,7 +9291,7 @@ pub struct MediaAttributes {
     pub order: f64,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub name: String,
-    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub custom_properties: std::collections::HashMap<String, serde_json::Value>,
     #[serde(default)]
     pub preview_url: Option<String>,
@@ -9349,7 +9349,7 @@ pub struct MediaLibraryAttributes {
     pub order: f64,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub name: String,
-    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub custom_properties: std::collections::HashMap<String, serde_json::Value>,
     #[serde(default)]
     pub preview_url: Option<String>,
@@ -10975,7 +10975,7 @@ pub struct Plan {
         deserialize_with = "crate::types::null_as_default",
         rename = "priceDisplay"
     )]
-    pub price_display: String,
+    pub price_display: f64,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub interval: PlanInterval,
     #[serde(
@@ -11211,93 +11211,93 @@ pub type PlanInterval = String;
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct PlanLimits {
     #[serde(default)]
-    pub contacts: Option<String>,
+    pub contacts: Option<f64>,
     #[serde(default)]
-    pub campaigns: Option<String>,
+    pub campaigns: Option<f64>,
     #[serde(default)]
-    pub automations: Option<String>,
+    pub automations: Option<f64>,
     #[serde(default)]
-    pub documents: Option<String>,
+    pub documents: Option<f64>,
     #[serde(default)]
-    pub general: Option<String>,
+    pub general: Option<f64>,
     #[serde(default)]
-    pub messages: Option<String>,
+    pub messages: Option<f64>,
     #[serde(default, rename = "team-members")]
-    pub team_members: Option<String>,
+    pub team_members: Option<f64>,
     #[serde(default)]
-    pub teams: Option<String>,
+    pub teams: Option<f64>,
     #[serde(default)]
-    pub support: Option<String>,
+    pub support: Option<f64>,
     #[serde(default)]
-    pub agent: Option<String>,
+    pub agent: Option<f64>,
     #[serde(default, rename = "auto-mode")]
-    pub auto_mode: Option<String>,
+    pub auto_mode: Option<f64>,
     #[serde(default, rename = "cloud-sync")]
-    pub cloud_sync: Option<String>,
+    pub cloud_sync: Option<f64>,
     #[serde(default, rename = "wallet-cloud")]
-    pub wallet_cloud: Option<String>,
+    pub wallet_cloud: Option<f64>,
     #[serde(default, rename = "wallet-cloud-premium")]
-    pub wallet_cloud_premium: Option<String>,
+    pub wallet_cloud_premium: Option<f64>,
     #[serde(default, rename = "wallet-multi")]
-    pub wallet_multi: Option<String>,
+    pub wallet_multi: Option<f64>,
     #[serde(default)]
-    pub cards: Option<String>,
+    pub cards: Option<f64>,
     #[serde(default)]
-    pub alerts: Option<String>,
+    pub alerts: Option<f64>,
     #[serde(default, rename = "advanced-commands")]
-    pub advanced_commands: Option<String>,
+    pub advanced_commands: Option<f64>,
     #[serde(default)]
-    pub tasks: Option<String>,
+    pub tasks: Option<f64>,
     #[serde(default)]
-    pub integrations: Option<String>,
+    pub integrations: Option<f64>,
     #[serde(default, rename = "message-history")]
-    pub message_history: Option<String>,
+    pub message_history: Option<f64>,
     #[serde(default)]
-    pub memory: Option<String>,
+    pub memory: Option<f64>,
     #[serde(default, rename = "voice-input")]
-    pub voice_input: Option<String>,
+    pub voice_input: Option<f64>,
     #[serde(default, rename = "voice-live")]
-    pub voice_live: Option<String>,
+    pub voice_live: Option<f64>,
     #[serde(default, rename = "image-gen")]
-    pub image_gen: Option<String>,
+    pub image_gen: Option<f64>,
     #[serde(default, rename = "video-gen")]
-    pub video_gen: Option<String>,
+    pub video_gen: Option<f64>,
     #[serde(default)]
-    pub openclaw: Option<String>,
+    pub openclaw: Option<f64>,
     #[serde(default)]
-    pub skills: Option<String>,
+    pub skills: Option<f64>,
     #[serde(default)]
-    pub items: Option<String>,
+    pub items: Option<f64>,
     #[serde(default, rename = "context-length")]
-    pub context_length: Option<String>,
+    pub context_length: Option<f64>,
     #[serde(default, rename = "workspace-storage")]
-    pub workspace_storage: Option<String>,
+    pub workspace_storage: Option<f64>,
     #[serde(default)]
-    pub ingestions: Option<String>,
+    pub ingestions: Option<f64>,
     #[serde(default, rename = "agent-email")]
-    pub agent_email: Option<String>,
+    pub agent_email: Option<f64>,
     #[serde(default, rename = "streak-freezes")]
-    pub streak_freezes: Option<String>,
+    pub streak_freezes: Option<f64>,
     #[serde(default)]
-    pub byok: Option<String>,
+    pub byok: Option<f64>,
     #[serde(default, rename = "phone-call")]
-    pub phone_call: Option<String>,
+    pub phone_call: Option<f64>,
     #[serde(default, rename = "phone-number")]
-    pub phone_number: Option<String>,
+    pub phone_number: Option<f64>,
     #[serde(default, rename = "meeting-bot")]
-    pub meeting_bot: Option<String>,
+    pub meeting_bot: Option<f64>,
     #[serde(default, rename = "custom-domain")]
-    pub custom_domain: Option<String>,
+    pub custom_domain: Option<f64>,
     #[serde(default)]
-    pub links: Option<String>,
+    pub links: Option<f64>,
     #[serde(default, rename = "store-fee-rate")]
-    pub store_fee_rate: Option<String>,
+    pub store_fee_rate: Option<f64>,
     #[serde(default, rename = "store-fee-rate-physical")]
-    pub store_fee_rate_physical: Option<String>,
+    pub store_fee_rate_physical: Option<f64>,
     #[serde(default, rename = "tap-to-pay")]
-    pub tap_to_pay: Option<String>,
+    pub tap_to_pay: Option<f64>,
     #[serde(default, rename = "social-posts")]
-    pub social_posts: Option<String>,
+    pub social_posts: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -11326,15 +11326,15 @@ pub type PricingModel = String;
 pub struct Product {
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub slug: String,
-    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub name: TranslatableValue,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub description: Option<TranslatableValue>,
     #[serde(default)]
     pub price: Option<f64>,
     #[serde(default, rename = "priceDisplay")]
     pub price_display: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub unit: Option<TranslatableValue>,
     #[serde(default)]
     pub active: Option<bool>,
@@ -11358,7 +11358,7 @@ pub struct Product {
     pub related_products: Option<Vec<ProductRelation>>,
     #[serde(default)]
     pub rating: Option<ProductRating>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default, rename = "volumePrices")]
     pub volume_prices: Option<Vec<VolumePrice>>,
@@ -11652,11 +11652,11 @@ pub struct ProductVariation {
     pub sku: String,
     #[serde(default)]
     pub barcode: Option<String>,
-    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub name: TranslatableValue,
     #[serde(default)]
     pub r#type: Option<ProductVariationType>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub description: Option<TranslatableValue>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub price: f64,
@@ -11688,7 +11688,7 @@ pub struct ProductVariation {
     pub pieces: Option<ProductPieces>,
     #[serde(default)]
     pub discount: Option<ProductDiscount>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default)]
     pub product: Option<Box<Product>>,
@@ -14617,8 +14617,6 @@ pub struct StaffSettings {
     pub workdays: Vec<f64>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub holidays: Vec<String>,
-    #[serde(default)]
-    pub country: Option<String>,
     #[serde(default)]
     pub timezone: Option<String>,
     #[serde(default, rename = "roundingMinutes")]
