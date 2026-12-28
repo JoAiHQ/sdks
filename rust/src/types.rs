@@ -12541,6 +12541,8 @@ pub struct ProposalItem {
     pub minimum_term_days: Option<f64>,
     #[serde(default, rename = "choiceGroup")]
     pub choice_group: Option<String>,
+    #[serde(default, rename = "requiresItemId")]
+    pub requires_item_id: Option<String>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub subtotal: f64,
     #[serde(

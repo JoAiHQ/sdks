@@ -1,4 +1,6 @@
-use joai_sdk::types::{ChallengeRecord, CourseRecord, Product, ProductVariation, TeamPrivate};
+use joai_sdk::types::{
+    ChallengeRecord, CourseRecord, Product, ProductVariation, ProposalItem, TeamPrivate,
+};
 use serde_json::json;
 
 #[test]
@@ -89,4 +91,15 @@ fn products_accept_empty_translation_arrays_and_media_custom_properties() {
     let variation: &ProductVariation = &product.variations[0];
     assert!(variation.description.is_none());
     assert!(variation.settings.is_none());
+}
+
+#[test]
+fn proposal_item_reads_dependency_hash_id() {
+    let item: ProposalItem = serde_json::from_value(json!({
+        "id": "item_1",
+        "requiresItemId": "item_2"
+    }))
+    .unwrap();
+
+    assert_eq!(item.requires_item_id.as_deref(), Some("item_2"));
 }
