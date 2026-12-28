@@ -1,6 +1,6 @@
 {
   "name": "@joai/sdk",
-  "version": "18.2.1",
+  "version": "18.2.2",
   "description": "JoAi public API SDK — build with your AI agents",
   "license": "MIT",
   "type": "module",
@@ -43,11 +43,11 @@
     "test": "jest --config jest.config.js"
   },
   "dependencies": {
-    "@joai/core": "^5.7.4",
+    "@joai/core": "^5.7.5",
     "@joai/warps": "*"
   },
   "peerDependencies": {
-    "@joai/core": "^5.7.4"
+    "@joai/core": "^5.7.5"
   },
   "devDependencies": {
     "tsdown": "^0.21.0",
