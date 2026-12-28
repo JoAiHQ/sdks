@@ -80,7 +80,12 @@ fn products_accept_empty_translation_arrays_and_media_custom_properties() {
 
     assert!(product.unit.is_none());
     assert_eq!(product.description.unwrap()["de"], "Frisch");
-    assert!(product.media.unwrap()[0].library.custom_properties.is_empty());
+    assert!(
+        product.media.unwrap()[0]
+            .library
+            .custom_properties
+            .is_empty()
+    );
     let variation: &ProductVariation = &product.variations[0];
     assert!(variation.description.is_none());
     assert!(variation.settings.is_none());

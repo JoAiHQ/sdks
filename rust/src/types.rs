@@ -4658,7 +4658,10 @@ pub struct ChallengeRecord {
     pub slug: String,
     #[serde(default)]
     pub status: Option<String>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default)]
     pub version: Option<f64>,
@@ -6004,7 +6007,10 @@ pub struct CourseRecord {
     pub slug: String,
     #[serde(default)]
     pub status: Option<String>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default, rename = "currentVersion")]
     pub current_version: Option<CourseVersion>,
@@ -9291,7 +9297,10 @@ pub struct MediaAttributes {
     pub order: f64,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub name: String,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub custom_properties: std::collections::HashMap<String, serde_json::Value>,
     #[serde(default)]
     pub preview_url: Option<String>,
@@ -9349,7 +9358,10 @@ pub struct MediaLibraryAttributes {
     pub order: f64,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub name: String,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub custom_properties: std::collections::HashMap<String, serde_json::Value>,
     #[serde(default)]
     pub preview_url: Option<String>,
@@ -11326,15 +11338,24 @@ pub type PricingModel = String;
 pub struct Product {
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub slug: String,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub name: TranslatableValue,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub description: Option<TranslatableValue>,
     #[serde(default)]
     pub price: Option<f64>,
     #[serde(default, rename = "priceDisplay")]
     pub price_display: Option<String>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub unit: Option<TranslatableValue>,
     #[serde(default)]
     pub active: Option<bool>,
@@ -11358,7 +11379,10 @@ pub struct Product {
     pub related_products: Option<Vec<ProductRelation>>,
     #[serde(default)]
     pub rating: Option<ProductRating>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default, rename = "volumePrices")]
     pub volume_prices: Option<Vec<VolumePrice>>,
@@ -11652,11 +11676,17 @@ pub struct ProductVariation {
     pub sku: String,
     #[serde(default)]
     pub barcode: Option<String>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub name: TranslatableValue,
     #[serde(default)]
     pub r#type: Option<ProductVariationType>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub description: Option<TranslatableValue>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub price: f64,
@@ -11688,7 +11718,10 @@ pub struct ProductVariation {
     pub pieces: Option<ProductPieces>,
     #[serde(default)]
     pub discount: Option<ProductDiscount>,
-    #[serde(default, deserialize_with = "crate::types::null_or_empty_array_as_default")]
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_or_empty_array_as_default"
+    )]
     pub settings: Option<std::collections::HashMap<String, serde_json::Value>>,
     #[serde(default)]
     pub product: Option<Box<Product>>,

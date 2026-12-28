@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 /// Arbitrary JSON returned by pass-through endpoints (for example fetched ABI JSON).
 pub type JsonValue = serde_json::Value;
 
-
 /// Treats an explicit JSON `null` or empty array (PHP empty associative array) as the field's default.
 pub fn null_or_empty_array_as_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
