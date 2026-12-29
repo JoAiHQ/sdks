@@ -16424,7 +16424,8 @@ impl OrdersResource {
                 "PUT",
                 &url,
                 Some(render_json(
-                    serde_json::from_str("{\"paymentMilestones\":\"__a1__\"}").unwrap_or(Value::Null),
+                    serde_json::from_str("{\"paymentMilestones\":\"__a1__\"}")
+                        .unwrap_or(Value::Null),
                     &[("__a1__", payment_milestones.clone())],
                 )),
             )
