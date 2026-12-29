@@ -11,7 +11,7 @@ Every API method exists in both languages with enforced cross-language parity.
 | [`@joai/sdk`](./typescript) | TypeScript / JavaScript | Node.js 20+, modern browsers, edge runtimes | `@joai/sdk`, `@joai/sdk/bff`, `@joai/sdk/server` |
 | [`joai-sdk`](./rust) | Rust | Tokio async | `joai_sdk` |
 
-Current surface: **86 resources / 858 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
+Current surface: **86 resources / 859 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
 
 ## Installation
 
@@ -157,6 +157,52 @@ const client = createClient({
 
 await client.skipCache.meetings.listUpcoming() // bypass cached GETs
 client.clearCache()
+```
+
+### Proposal payment schedules
+
+Create or update a proposal with a milestone payment schedule, and trigger a manual milestone on the accepted quote:
+
+```ts
+const proposal = await joai.proposals.create({
+  contactId: 'contact_1',
+  title: 'Website relaunch',
+  items: [{ id: 'service_1', type: 'service' }],
+  paymentMilestones: [
+    { label: 'Deposit', percentageBasisPoints: 3000, trigger: 'on_acceptance', dueDays: 14 },
+    { label: 'Final payment', percentageBasisPoints: 7000, trigger: 'manual', dueDays: 14 },
+  ],
+})
+
+if (proposal.ok) {
+  console.log(proposal.data.paymentMilestones)
+}
+
+const triggered = await joai.orders.triggerPaymentMilestone('quote_1', 'milestone_1')
+if (triggered.ok) console.log(triggered.data.paymentMilestones)
+```
+
+```rust
+use serde_json::json;
+
+let proposal = client
+    .proposals()
+    .create(json!({
+        "contactId": "contact_1",
+        "title": "Website relaunch",
+        "items": [{"id": "service_1", "type": "service"}],
+        "paymentMilestones": [
+            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 14},
+            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 14}
+        ]
+    }))
+    .await?;
+
+let quote = client
+    .orders()
+    .trigger_payment_milestone(json!("quote_1"), json!("milestone_1"))
+    .await?;
+println!("{:?}", quote.payment_milestones);
 ```
 
 ## Repository layout

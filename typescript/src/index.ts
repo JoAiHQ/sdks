@@ -208,7 +208,7 @@ export { MessagesResource } from './resources/messages.ts'
 export { MissionsResource } from './resources/missions.ts'
 export { NotificationsResource } from './resources/notifications.ts'
 export { OfficeResource } from './resources/office.ts'
-export { OrdersResource } from './resources/orders.ts'
+export { OrdersResource, type OrderWithPaymentMilestones } from './resources/orders.ts'
 
 export { PersonaResource } from './resources/persona.ts'
 export { PlacesResource } from './resources/places.ts'
@@ -229,7 +229,21 @@ export {
   type ProductStockStatus,
 } from './resources/products.ts'
 export { ProjectsResource } from './resources/projects.ts'
-export { ProposalsResource, type ProposalListParams } from './resources/proposals.ts'
+export {
+  ProposalsResource,
+  type ProposalCreateInput,
+  type ProposalListParams,
+  type ProposalUpdateInput,
+  type ClientProposalWithPaymentMilestones,
+  type SharedProposalWithPaymentMilestones,
+} from './resources/proposals.ts'
+export type {
+  OrderPaymentMilestone,
+  PaymentMilestoneStatus,
+  PaymentMilestoneTrigger,
+  ProposalPaymentMilestone,
+  ProposalPaymentMilestoneInput,
+} from './resources/payment-milestones.ts'
 export { RemindersResource } from './resources/reminders.ts'
 export { ServicesResource, type ServicesListParams } from './resources/services.ts'
 export { ShortcutsResource } from './resources/shortcuts.ts'

@@ -16387,6 +16387,29 @@ impl OrdersResource {
             )
             .await
     }
+    pub async fn trigger_payment_milestone(
+        &self,
+        order_id: Value,
+        payment_milestone: Value,
+    ) -> Result<Order> {
+        let url = render_url(
+            "orders/__a0__/payment-milestones/__a1__/trigger",
+            &[
+                ("__a0__", value_string(&(order_id.clone()))),
+                ("__a1__", value_string(&(payment_milestone.clone()))),
+            ],
+        );
+        self.0
+            .request_typed(
+                "POST",
+                &url,
+                Some(render_json(
+                    serde_json::from_str("{}").unwrap_or(Value::Null),
+                    &[],
+                )),
+            )
+            .await
+    }
     pub async fn update(&self, id: Value, data: Value) -> Result<Order> {
         let url = render_url(
             "orders/__a0__",
@@ -18884,6 +18907,15 @@ impl ProposalsResource {
                     ),
                 ),
                 (
+                    "__a0_paymentMilestones__",
+                    value_string(
+                        &(data.clone())
+                            .get("paymentMilestones")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ),
+                (
                     "__a0_password__",
                     value_string(
                         &(data.clone())
@@ -18911,7 +18943,7 @@ impl ProposalsResource {
                 ),
             ],
         );
-        self.0.request_typed("POST", &url, Some(render_json(serde_json::from_str("{\"contactId\":\"__a0_contactId__\",\"couponId\":\"__a0_couponId__\",\"priceMode\":\"__a0_priceMode__\",\"title\":\"__a0_title__\",\"objective\":\"__a0_objective__\",\"intro\":\"__a0_intro__\",\"nextStep\":\"__a0_nextStep__\",\"agreements\":\"__a0_agreements__\",\"password\":\"__a0_password__\",\"validUntil\":\"__a0_validUntil__\",\"send\":\"__a0_send__\",\"items\":\"__a0_items__\"}").unwrap_or(Value::Null), &[("__a0_contactId__", (data.clone()).get("contactId").cloned().unwrap_or(Value::Null)), ("__a0_couponId__", (data.clone()).get("couponId").cloned().unwrap_or(Value::Null)), ("__a0_priceMode__", (data.clone()).get("priceMode").cloned().unwrap_or(Value::Null)), ("__a0_title__", (data.clone()).get("title").cloned().unwrap_or(Value::Null)), ("__a0_objective__", (data.clone()).get("objective").cloned().unwrap_or(Value::Null)), ("__a0_intro__", (data.clone()).get("intro").cloned().unwrap_or(Value::Null)), ("__a0_nextStep__", (data.clone()).get("nextStep").cloned().unwrap_or(Value::Null)), ("__a0_agreements__", (data.clone()).get("agreements").cloned().unwrap_or(Value::Null)), ("__a0_password__", (data.clone()).get("password").cloned().unwrap_or(Value::Null)), ("__a0_validUntil__", (data.clone()).get("validUntil").cloned().unwrap_or(Value::Null)), ("__a0_send__", (data.clone()).get("send").cloned().unwrap_or(Value::Null)), ("__a0_items__", (data.clone()).get("items").cloned().unwrap_or(Value::Null))]))).await
+        self.0.request_typed("POST", &url, Some(render_json(serde_json::from_str("{\"contactId\":\"__a0_contactId__\",\"couponId\":\"__a0_couponId__\",\"priceMode\":\"__a0_priceMode__\",\"title\":\"__a0_title__\",\"objective\":\"__a0_objective__\",\"intro\":\"__a0_intro__\",\"nextStep\":\"__a0_nextStep__\",\"agreements\":\"__a0_agreements__\",\"paymentMilestones\":\"__a0_paymentMilestones__\",\"password\":\"__a0_password__\",\"validUntil\":\"__a0_validUntil__\",\"send\":\"__a0_send__\",\"items\":\"__a0_items__\"}").unwrap_or(Value::Null), &[("__a0_contactId__", (data.clone()).get("contactId").cloned().unwrap_or(Value::Null)), ("__a0_couponId__", (data.clone()).get("couponId").cloned().unwrap_or(Value::Null)), ("__a0_priceMode__", (data.clone()).get("priceMode").cloned().unwrap_or(Value::Null)), ("__a0_title__", (data.clone()).get("title").cloned().unwrap_or(Value::Null)), ("__a0_objective__", (data.clone()).get("objective").cloned().unwrap_or(Value::Null)), ("__a0_intro__", (data.clone()).get("intro").cloned().unwrap_or(Value::Null)), ("__a0_nextStep__", (data.clone()).get("nextStep").cloned().unwrap_or(Value::Null)), ("__a0_agreements__", (data.clone()).get("agreements").cloned().unwrap_or(Value::Null)), ("__a0_paymentMilestones__", (data.clone()).get("paymentMilestones").cloned().unwrap_or(Value::Null)), ("__a0_password__", (data.clone()).get("password").cloned().unwrap_or(Value::Null)), ("__a0_validUntil__", (data.clone()).get("validUntil").cloned().unwrap_or(Value::Null)), ("__a0_send__", (data.clone()).get("send").cloned().unwrap_or(Value::Null)), ("__a0_items__", (data.clone()).get("items").cloned().unwrap_or(Value::Null))]))).await
     }
     pub async fn delete(&self, id: Value) -> Result<ProposalsDelete> {
         let url = render_url(
@@ -19101,6 +19133,15 @@ impl ProposalsResource {
                     ),
                 ),
                 (
+                    "__a1_paymentMilestones__",
+                    value_string(
+                        &(data.clone())
+                            .get("paymentMilestones")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ),
+                (
                     "__a1_password__",
                     value_string(
                         &(data.clone())
@@ -19120,7 +19161,7 @@ impl ProposalsResource {
                 ),
             ],
         );
-        self.0.request_typed("PUT", &url, Some(render_json(serde_json::from_str("{\"couponId\":\"__a1_couponId__\",\"priceMode\":\"__a1_priceMode__\",\"title\":\"__a1_title__\",\"objective\":\"__a1_objective__\",\"intro\":\"__a1_intro__\",\"nextStep\":\"__a1_nextStep__\",\"agreements\":\"__a1_agreements__\",\"password\":\"__a1_password__\",\"validUntil\":\"__a1_validUntil__\"}").unwrap_or(Value::Null), &[("__a1_couponId__", (data.clone()).get("couponId").cloned().unwrap_or(Value::Null)), ("__a1_priceMode__", (data.clone()).get("priceMode").cloned().unwrap_or(Value::Null)), ("__a1_title__", (data.clone()).get("title").cloned().unwrap_or(Value::Null)), ("__a1_objective__", (data.clone()).get("objective").cloned().unwrap_or(Value::Null)), ("__a1_intro__", (data.clone()).get("intro").cloned().unwrap_or(Value::Null)), ("__a1_nextStep__", (data.clone()).get("nextStep").cloned().unwrap_or(Value::Null)), ("__a1_agreements__", (data.clone()).get("agreements").cloned().unwrap_or(Value::Null)), ("__a1_password__", (data.clone()).get("password").cloned().unwrap_or(Value::Null)), ("__a1_validUntil__", (data.clone()).get("validUntil").cloned().unwrap_or(Value::Null))]))).await
+        self.0.request_typed("PUT", &url, Some(render_json(serde_json::from_str("{\"couponId\":\"__a1_couponId__\",\"priceMode\":\"__a1_priceMode__\",\"title\":\"__a1_title__\",\"objective\":\"__a1_objective__\",\"intro\":\"__a1_intro__\",\"nextStep\":\"__a1_nextStep__\",\"agreements\":\"__a1_agreements__\",\"paymentMilestones\":\"__a1_paymentMilestones__\",\"password\":\"__a1_password__\",\"validUntil\":\"__a1_validUntil__\"}").unwrap_or(Value::Null), &[("__a1_couponId__", (data.clone()).get("couponId").cloned().unwrap_or(Value::Null)), ("__a1_priceMode__", (data.clone()).get("priceMode").cloned().unwrap_or(Value::Null)), ("__a1_title__", (data.clone()).get("title").cloned().unwrap_or(Value::Null)), ("__a1_objective__", (data.clone()).get("objective").cloned().unwrap_or(Value::Null)), ("__a1_intro__", (data.clone()).get("intro").cloned().unwrap_or(Value::Null)), ("__a1_nextStep__", (data.clone()).get("nextStep").cloned().unwrap_or(Value::Null)), ("__a1_agreements__", (data.clone()).get("agreements").cloned().unwrap_or(Value::Null)), ("__a1_paymentMilestones__", (data.clone()).get("paymentMilestones").cloned().unwrap_or(Value::Null)), ("__a1_password__", (data.clone()).get("password").cloned().unwrap_or(Value::Null)), ("__a1_validUntil__", (data.clone()).get("validUntil").cloned().unwrap_or(Value::Null))]))).await
     }
     pub async fn update_item(
         &self,

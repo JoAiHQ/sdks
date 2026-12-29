@@ -1,6 +1,34 @@
-import type { ClientProposal, IHttpService, ProposalAnalytics, ProposalCreateInput, ProposalItemInput, ProposalItemUpdateInput, ProposalPricing, ProposalStats, ProposalUpdateInput, SharedProposal } from '@joai/core'
+import type {
+  ClientProposal,
+  IHttpService,
+  ProposalAnalytics,
+  ProposalCreateInput as CoreProposalCreateInput,
+  ProposalItemInput,
+  ProposalItemUpdateInput,
+  ProposalPricing,
+  ProposalStats,
+  ProposalUpdateInput as CoreProposalUpdateInput,
+  SharedProposal,
+} from '@joai/core'
+import type { ProposalPaymentMilestone, ProposalPaymentMilestoneInput } from './payment-milestones.ts'
 
 const access = (password?: string) => password ? { headers: { 'X-Proposal-Password': password } } : undefined
+
+export type ProposalCreateInput = CoreProposalCreateInput & {
+  paymentMilestones?: ProposalPaymentMilestoneInput[]
+}
+
+export type ProposalUpdateInput = CoreProposalUpdateInput & {
+  paymentMilestones?: ProposalPaymentMilestoneInput[]
+}
+
+export type ClientProposalWithPaymentMilestones = ClientProposal & {
+  paymentMilestones?: ProposalPaymentMilestone[]
+}
+
+export type SharedProposalWithPaymentMilestones = SharedProposal & {
+  paymentMilestones?: ProposalPaymentMilestone[]
+}
 
 export type ProposalListParams = {
   page?: number
@@ -21,7 +49,7 @@ export class ProposalsResource {
     if (params?.perPage != null) query.set('perPage', String(params.perPage))
     if (params?.includeArchived != null) query.set('includeArchived', String(params.includeArchived))
     const qs = query.toString()
-    return this.http.get<ClientProposal[]>(`proposals${qs ? `?${qs}` : ''}`)
+    return this.http.get<ClientProposalWithPaymentMilestones[]>(`proposals${qs ? `?${qs}` : ''}`)
   }
 
   stats() {
@@ -33,15 +61,15 @@ export class ProposalsResource {
   }
 
   get(id: string) {
-    return this.http.get<ClientProposal>(`proposals/${id}`)
+    return this.http.get<ClientProposalWithPaymentMilestones>(`proposals/${id}`)
   }
 
   create(data: ProposalCreateInput) {
-    return this.http.post<ClientProposal>('proposals', data)
+    return this.http.post<ClientProposalWithPaymentMilestones>('proposals', data)
   }
 
   update(id: string, data: ProposalUpdateInput) {
-    return this.http.put<ClientProposal>(`proposals/${id}`, data)
+    return this.http.put<ClientProposalWithPaymentMilestones>(`proposals/${id}`, data)
   }
 
   delete(id: string) {
@@ -49,31 +77,31 @@ export class ProposalsResource {
   }
 
   archive(id: string) {
-    return this.http.post<ClientProposal>(`proposals/${id}/archive`)
+    return this.http.post<ClientProposalWithPaymentMilestones>(`proposals/${id}/archive`)
   }
 
   publish(id: string) {
-    return this.http.post<ClientProposal>(`proposals/${id}/publish`)
+    return this.http.post<ClientProposalWithPaymentMilestones>(`proposals/${id}/publish`)
   }
 
   setItems(id: string, items: ProposalItemInput[]) {
-    return this.http.put<ClientProposal>(`proposals/${id}/items`, { items })
+    return this.http.put<ClientProposalWithPaymentMilestones>(`proposals/${id}/items`, { items })
   }
 
   addItem(id: string, item: ProposalItemInput) {
-    return this.http.post<ClientProposal>(`proposals/${id}/items`, item)
+    return this.http.post<ClientProposalWithPaymentMilestones>(`proposals/${id}/items`, item)
   }
 
   updateItem(id: string, itemId: string, data: ProposalItemUpdateInput) {
-    return this.http.put<ClientProposal>(`proposals/${id}/items/${itemId}`, data)
+    return this.http.put<ClientProposalWithPaymentMilestones>(`proposals/${id}/items/${itemId}`, data)
   }
 
   removeItem(id: string, itemId: string) {
-    return this.http.delete<ClientProposal>(`proposals/${id}/items/${itemId}`)
+    return this.http.delete<ClientProposalWithPaymentMilestones>(`proposals/${id}/items/${itemId}`)
   }
 
   getShared(slug: string, password?: string) {
-    return this.http.get<SharedProposal>(`proposals/shared/${encodeURIComponent(slug)}`, access(password))
+    return this.http.get<SharedProposalWithPaymentMilestones>(`proposals/shared/${encodeURIComponent(slug)}`, access(password))
   }
 
   pricing(slug: string, password: string | undefined, itemIds: string[]) {
@@ -81,6 +109,6 @@ export class ProposalsResource {
   }
 
   confirm(slug: string, password: string | undefined, itemIds: string[]) {
-    return this.http.post<SharedProposal>(`proposals/shared/${encodeURIComponent(slug)}/confirm`, { itemIds }, access(password))
+    return this.http.post<SharedProposalWithPaymentMilestones>(`proposals/shared/${encodeURIComponent(slug)}/confirm`, { itemIds }, access(password))
   }
 }

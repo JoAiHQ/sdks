@@ -11,8 +11,13 @@ import type {
   FulfillmentMethod,
   HashidInput,
 } from '@joai/core'
+import type { OrderPaymentMilestone } from './payment-milestones.ts'
 
 const orderAccessHeaders = (accessToken?: string) => (accessToken ? { headers: { 'X-Order-Access-Token': accessToken } } : undefined)
+
+export type OrderWithPaymentMilestones = Order & {
+  paymentMilestones?: OrderPaymentMilestone[]
+}
 
 export class OrdersResource {
   constructor(private readonly http: IHttpService) {}
@@ -42,14 +47,14 @@ export class OrdersResource {
     if (filters.status?.length) params.set('status', filters.status.join(','))
     if (filters.approvalState) params.set('approvalState', filters.approvalState)
 
-    return this.http.get<Order[]>(
+    return this.http.get<OrderWithPaymentMilestones[]>(
       `orders?${params}`,
       filters.scope === 'team' && filters.team ? { headers: { 'X-Team': filters.team } } : undefined
     )
   }
 
   get(id: string, accessToken?: string) {
-    return this.http.get<Order>(`orders/${id}`, orderAccessHeaders(accessToken))
+    return this.http.get<OrderWithPaymentMilestones>(`orders/${id}`, orderAccessHeaders(accessToken))
   }
 
   create(data: {
@@ -90,7 +95,7 @@ export class OrdersResource {
     serviceSlug?: string
     couponCode?: string
   }) {
-    return this.http.post<Order>('orders', data, { headers: { 'X-Team': data.team } })
+    return this.http.post<OrderWithPaymentMilestones>('orders', data, { headers: { 'X-Team': data.team } })
   }
 
   update(
@@ -105,7 +110,7 @@ export class OrdersResource {
       cancelReason?: string | null
     }
   ) {
-    return this.http.put<Order>(`orders/${id}`, data)
+    return this.http.put<OrderWithPaymentMilestones>(`orders/${id}`, data)
   }
 
   convertToOrder(id: string) {
@@ -146,15 +151,19 @@ export class OrdersResource {
   }
 
   approve(id: string, items?: Array<{ orderItemId?: string; variationId?: string; quantity: number }>) {
-    return this.http.post<Order>(`orders/${id}/approve`, { items: items ?? [] })
+    return this.http.post<OrderWithPaymentMilestones>(`orders/${id}/approve`, { items: items ?? [] })
   }
 
   updateItems(id: string, items: Array<{ orderItemId?: string; variationId?: string; quantity: number }>, accessToken?: string) {
-    return this.http.put<Order>(`orders/${id}/items`, { items }, orderAccessHeaders(accessToken))
+    return this.http.put<OrderWithPaymentMilestones>(`orders/${id}/items`, { items }, orderAccessHeaders(accessToken))
   }
 
   cancel(id: string, accessToken?: string) {
-    return this.http.post<Order>(`orders/${id}/cancel`, {}, orderAccessHeaders(accessToken))
+    return this.http.post<OrderWithPaymentMilestones>(`orders/${id}/cancel`, {}, orderAccessHeaders(accessToken))
+  }
+
+  triggerPaymentMilestone(orderId: string, milestoneId: string) {
+    return this.http.post<OrderWithPaymentMilestones>(`orders/${orderId}/payment-milestones/${milestoneId}/trigger`, {})
   }
 
   reorder(id: string, accessToken?: string) {

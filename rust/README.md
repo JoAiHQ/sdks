@@ -3,7 +3,7 @@
 Official Rust SDK for the [JoAi](https://joai.ai) API.
 
 - Async client built on `tokio` and `reqwest` (rustls, no OpenSSL requirement)
-- Mirrors the TypeScript SDK resource/method surface (86 resources, 858 methods, 100% parity)
+- Mirrors the TypeScript SDK resource/method surface (86 resources, 859 methods, 100% parity)
 - Typed response models generated from the TypeScript SDK and `@joai/core` declarations into `joai_sdk::types` (structs, lists, maps, options, tagged and untagged unions)
 - Typed auth, staff, team and multipart/binary helpers; `Team` mirrors the authenticated `TeamPrivate` payload with permission/access helpers
 - Response payloads are unwrapped from the API `{ "data": ... }` envelope; void endpoints accept empty/null bodies and explicit JSON `null` falls back to field defaults
@@ -133,6 +133,33 @@ match client.staff().me_today(None).await {
         eprintln!("JoAi API error {status}: {message} ({body})");
     }
     Err(err) => return Err(err),
+}
+```
+
+### Proposal payment schedules
+
+```rust
+use serde_json::json;
+
+let proposal = client
+    .proposals()
+    .create(json!({
+        "contactId": "contact_1",
+        "title": "Website relaunch",
+        "items": [{"id": "service_1", "type": "service"}],
+        "paymentMilestones": [
+            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 14},
+            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 14}
+        ]
+    }))
+    .await?;
+
+let quote = client
+    .orders()
+    .trigger_payment_milestone(json!("quote_1"), json!("milestone_1"))
+    .await?;
+if let Some(milestones) = quote.payment_milestones {
+    println!("{:?}", milestones.iter().map(|m| &m.label).collect::<Vec<_>>());
 }
 ```
 

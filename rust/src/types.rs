@@ -5048,6 +5048,8 @@ pub struct ClientProposal {
     pub next_step: Option<String>,
     #[serde(default)]
     pub agreements: Option<String>,
+    #[serde(default, rename = "paymentMilestones")]
+    pub payment_milestones: Option<Vec<ProposalPaymentMilestone>>,
     #[serde(default, rename = "validUntil")]
     pub valid_until: Option<String>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
@@ -10143,6 +10145,8 @@ pub struct Order {
     pub approval: Option<OrderApproval>,
     #[serde(default)]
     pub proposal: Option<SharedProposal>,
+    #[serde(default, rename = "paymentMilestones")]
+    pub payment_milestones: Option<Vec<OrderPaymentMilestone>>,
     #[serde(default, rename = "priceMode")]
     pub price_mode: Option<String>,
     #[serde(default, rename = "taxRate")]
@@ -12527,6 +12531,102 @@ pub struct ProposalAnalyticsRowDailyItem {
     pub views: f64,
 }
 
+pub type PaymentMilestoneStatus = String;
+
+pub type PaymentMilestoneTrigger = String;
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProposalPaymentMilestone {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub label: String,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "percentageBasisPoints"
+    )]
+    pub percentage_basis_points: f64,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub trigger: PaymentMilestoneTrigger,
+    #[serde(default, rename = "triggerOffsetDays")]
+    pub trigger_offset_days: Option<f64>,
+    #[serde(default, rename = "dueDays")]
+    pub due_days: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct OrderPaymentMilestone {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub id: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub label: String,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "percentageBasisPoints"
+    )]
+    pub percentage_basis_points: f64,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub trigger: PaymentMilestoneTrigger,
+    #[serde(default, rename = "triggerOffsetDays")]
+    pub trigger_offset_days: Option<f64>,
+    #[serde(default, rename = "dueDays")]
+    pub due_days: Option<f64>,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "netCents"
+    )]
+    pub net_cents: f64,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "taxCents"
+    )]
+    pub tax_cents: f64,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "grossCents"
+    )]
+    pub gross_cents: f64,
+    #[serde(default, rename = "taxBreakdown")]
+    pub tax_breakdown: Vec<PaymentMilestoneTaxBreakdownRow>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub status: PaymentMilestoneStatus,
+    #[serde(default, rename = "triggeredAt")]
+    pub triggered_at: Option<String>,
+    #[serde(default, rename = "paidAt")]
+    pub paid_at: Option<String>,
+    #[serde(default, rename = "paymentOrder")]
+    pub payment_order: Option<OrderPaymentMilestonePaymentOrder>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PaymentMilestoneTaxBreakdownRow {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub rate: f64,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub net: f64,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub tax: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct OrderPaymentMilestonePaymentOrder {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub id: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub status: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub total: f64,
+    #[serde(default, rename = "paymentUrl")]
+    pub payment_url: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ProposalItem {
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
@@ -13454,6 +13554,8 @@ pub struct SharedProposal {
     pub next_step: Option<String>,
     #[serde(default)]
     pub agreements: Option<String>,
+    #[serde(default, rename = "paymentMilestones")]
+    pub payment_milestones: Option<Vec<ProposalPaymentMilestone>>,
     #[serde(default, rename = "validUntil")]
     pub valid_until: Option<String>,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]

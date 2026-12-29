@@ -320,6 +320,123 @@ async fn void_endpoints_tolerate_empty_data_payload() {
         .unwrap();
 }
 
+#[tokio::test]
+async fn payment_milestone_sdk_methods_match_api_contract() {
+    let (base, rx) = mock_server(json!({
+        "id": "quote-1",
+        "type": "quote",
+        "status": "pending",
+        "total": 648000,
+        "paymentMilestones": [{
+            "id": "m1",
+            "label": "Anzahlung",
+            "percentageBasisPoints": 3000,
+            "trigger": "on_acceptance",
+            "triggerOffsetDays": null,
+            "dueDays": 14,
+            "netCents": 162000,
+            "taxCents": 32400,
+            "grossCents": 194400,
+            "taxBreakdown": [{"rate": 20, "name": "Normalsatz", "net": 162000, "tax": 32400}],
+            "status": "triggered",
+            "triggeredAt": "2026-12-29T10:00:00Z",
+            "paidAt": null,
+            "paymentOrder": {
+                "id": "pay-1",
+                "status": "pending",
+                "total": 194400,
+                "paymentUrl": "https://pay.example/pay-1"
+            }
+        }]
+    }));
+    let order = client(&base)
+        .orders()
+        .trigger_payment_milestone(json!("quote-1"), json!("m1"))
+        .await
+        .unwrap();
+    assert_eq!(order.id, "quote-1");
+    let milestones = order.payment_milestones.unwrap();
+    assert_eq!(milestones.len(), 1);
+    assert_eq!(milestones[0].label, "Anzahlung");
+    assert_eq!(milestones[0].gross_cents, 194400.0);
+    assert_eq!(milestones[0].status, "triggered");
+    assert_eq!(
+        milestones[0]
+            .payment_order
+            .as_ref()
+            .and_then(|payment_order| payment_order.payment_url.as_deref()),
+        Some("https://pay.example/pay-1")
+    );
+    let req = rx.recv().unwrap();
+    assert_eq!(req.method, "POST");
+    assert_eq!(req.path, "/v1/orders/quote-1/payment-milestones/m1/trigger");
+    let body: Value = serde_json::from_str(&req.body).unwrap();
+    assert_eq!(body, json!({}));
+
+    let (base, rx) = mock_server(json!({
+        "id": "proposal-1",
+        "slug": "website",
+        "title": "Website",
+        "status": "sent",
+        "priceMode": "gross",
+        "paymentMilestones": [{
+            "id": "m1",
+            "label": "Anzahlung",
+            "percentageBasisPoints": 3000,
+            "trigger": "on_acceptance",
+            "triggerOffsetDays": null,
+            "dueDays": 14
+        }]
+    }));
+    let proposal = client(&base)
+        .proposals()
+        .create(json!({
+            "contactId": "contact-1",
+            "title": "Website",
+            "items": [],
+            "paymentMilestones": [{
+                "label": "Anzahlung",
+                "percentageBasisPoints": 3000,
+                "trigger": "on_acceptance",
+                "dueDays": 14
+            }]
+        }))
+        .await
+        .unwrap();
+    assert_eq!(proposal.payment_milestones.unwrap()[0].label, "Anzahlung");
+    let req = rx.recv().unwrap();
+    let body: Value = serde_json::from_str(&req.body).unwrap();
+    assert_eq!(body["paymentMilestones"][0]["percentageBasisPoints"], 3000);
+
+    let (base, rx) = mock_server(json!({
+        "id": "proposal-1",
+        "slug": "website",
+        "title": "Renamed",
+        "status": "sent",
+        "priceMode": "gross"
+    }));
+    let proposal = client(&base)
+        .proposals()
+        .update(
+            json!("proposal-1"),
+            json!({
+                "title": "Renamed",
+                "paymentMilestones": [{
+                    "label": "Restzahlung",
+                    "percentageBasisPoints": 10000,
+                    "trigger": "manual"
+                }]
+            }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(proposal.title, "Renamed");
+    let req = rx.recv().unwrap();
+    let body: Value = serde_json::from_str(&req.body).unwrap();
+    assert_eq!(body["paymentMilestones"][0]["label"], "Restzahlung");
+    assert!(body.get("password").is_none());
+}
+
 #[test]
 fn discriminated_unions_deserialize_by_tag() {
     use joai_sdk::types::{ChallengeEvaluation, StoreItem};

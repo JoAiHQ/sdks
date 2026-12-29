@@ -36,6 +36,29 @@ describe('ProposalsResource', () => {
     expect(http.put).toHaveBeenCalledWith('proposals/proposal-1', input)
   })
 
+  it('passes paymentMilestones when creating and updating proposals', () => {
+    const http = { post: jest.fn(), put: jest.fn() }
+    const proposals = new ProposalsResource(http as any)
+    const paymentMilestones = [
+      { label: 'Anzahlung', percentageBasisPoints: 3000, trigger: 'on_acceptance' as const, dueDays: 14 },
+      { label: 'Montage', percentageBasisPoints: 7000, trigger: 'manual' as const, dueDays: 14 },
+    ]
+
+    proposals.create({
+      contactId: 'contact-1',
+      title: 'Proposal',
+      items: [{ id: 'service-1', type: 'service' }],
+      paymentMilestones,
+    })
+    proposals.update('proposal-1', { paymentMilestones })
+
+    expect(http.post).toHaveBeenCalledWith(
+      'proposals',
+      expect.objectContaining({ paymentMilestones })
+    )
+    expect(http.put).toHaveBeenCalledWith('proposals/proposal-1', { paymentMilestones })
+  })
+
   it('updates proposal lifecycle and items through the client scope', () => {
     const http = { put: jest.fn(), post: jest.fn(), delete: jest.fn() }
     const proposals = new ProposalsResource(http as any)
