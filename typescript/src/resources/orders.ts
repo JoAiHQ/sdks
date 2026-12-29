@@ -11,7 +11,7 @@ import type {
   FulfillmentMethod,
   HashidInput,
 } from '@joai/core'
-import type { OrderPaymentMilestone } from './payment-milestones.ts'
+import type { OrderPaymentMilestone, ProposalPaymentMilestoneInput } from './payment-milestones.ts'
 
 const orderAccessHeaders = (accessToken?: string) => (accessToken ? { headers: { 'X-Order-Access-Token': accessToken } } : undefined)
 
@@ -164,6 +164,10 @@ export class OrdersResource {
 
   triggerPaymentMilestone(orderId: string, milestoneId: string) {
     return this.http.post<OrderWithPaymentMilestones>(`orders/${orderId}/payment-milestones/${milestoneId}/trigger`, {})
+  }
+
+  updatePaymentSchedule(orderId: string, paymentMilestones: ProposalPaymentMilestoneInput[]) {
+    return this.http.put<OrderWithPaymentMilestones>(`orders/${orderId}/payment-milestones`, { paymentMilestones })
   }
 
   reorder(id: string, accessToken?: string) {

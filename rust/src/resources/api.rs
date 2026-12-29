@@ -16410,6 +16410,26 @@ impl OrdersResource {
             )
             .await
     }
+    pub async fn update_payment_schedule(
+        &self,
+        order_id: Value,
+        payment_milestones: Value,
+    ) -> Result<Order> {
+        let url = render_url(
+            "orders/__a0__/payment-milestones",
+            &[("__a0__", value_string(&(order_id.clone())))],
+        );
+        self.0
+            .request_typed(
+                "PUT",
+                &url,
+                Some(render_json(
+                    serde_json::from_str("{\"paymentMilestones\":\"__a1__\"}").unwrap_or(Value::Null),
+                    &[("__a1__", payment_milestones.clone())],
+                )),
+            )
+            .await
+    }
     pub async fn update(&self, id: Value, data: Value) -> Result<Order> {
         let url = render_url(
             "orders/__a0__",

@@ -27,3 +27,21 @@ describe('OrdersResource.triggerPaymentMilestone', () => {
     expect(result).toBe(response)
   })
 })
+
+
+describe('OrdersResource.updatePaymentSchedule', () => {
+  it('puts the edited milestones to the order payment schedule endpoint', async () => {
+    const response = { ok: true, data: { id: 'order_1', paymentMilestones: [] } }
+    const http = { put: jest.fn().mockResolvedValue(response) }
+    const orders = new OrdersResource(http as any)
+    const paymentMilestones = [
+      { label: 'Start', percentageBasisPoints: 3000, trigger: 'on_acceptance' as const, dueDays: 7 },
+      { label: 'Rest', percentageBasisPoints: 7000, trigger: 'manual' as const, dueDays: 7 },
+    ]
+
+    const result = await orders.updatePaymentSchedule('order_1', paymentMilestones)
+
+    expect(http.put).toHaveBeenCalledWith('orders/order_1/payment-milestones', { paymentMilestones })
+    expect(result).toBe(response)
+  })
+})

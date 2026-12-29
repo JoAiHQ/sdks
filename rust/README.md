@@ -148,8 +148,8 @@ let proposal = client
         "title": "Website relaunch",
         "items": [{"id": "service_1", "type": "service"}],
         "paymentMilestones": [
-            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 14},
-            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 14}
+            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 7},
+            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 7}
         ]
     }))
     .await?;
@@ -157,6 +157,16 @@ let proposal = client
 let quote = client
     .orders()
     .trigger_payment_milestone(json!("quote_1"), json!("milestone_1"))
+    .await?;
+let rescheduled = client
+    .orders()
+    .update_payment_schedule(
+        json!("quote_1"),
+        json!([
+            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 7},
+            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 7}
+        ]),
+    )
     .await?;
 if let Some(milestones) = quote.payment_milestones {
     println!("{:?}", milestones.iter().map(|m| &m.label).collect::<Vec<_>>());

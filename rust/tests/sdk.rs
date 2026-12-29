@@ -374,6 +374,47 @@ async fn payment_milestone_sdk_methods_match_api_contract() {
     assert_eq!(body, json!({}));
 
     let (base, rx) = mock_server(json!({
+        "id": "quote-1",
+        "type": "quote",
+        "status": "pending",
+        "total": 648000,
+        "paymentMilestones": [{
+            "id": "m1",
+            "label": "Start",
+            "percentageBasisPoints": 3000,
+            "trigger": "on_acceptance",
+            "triggerOffsetDays": null,
+            "dueDays": 7,
+            "netCents": 162000,
+            "taxCents": 32400,
+            "grossCents": 194400,
+            "taxBreakdown": [],
+            "status": "triggered",
+            "triggeredAt": "2026-12-29T10:00:00Z",
+            "paidAt": null,
+            "paymentOrder": null
+        }]
+    }));
+    let order = client(&base)
+        .orders()
+        .update_payment_schedule(
+            json!("quote-1"),
+            json!([
+                {"label": "Start", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 7},
+                {"label": "Rest", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 7}
+            ]),
+        )
+        .await
+        .unwrap();
+    assert_eq!(order.payment_milestones.unwrap()[0].label, "Start");
+    let req = rx.recv().unwrap();
+    assert_eq!(req.method, "PUT");
+    assert_eq!(req.path, "/v1/orders/quote-1/payment-milestones");
+    let body: Value = serde_json::from_str(&req.body).unwrap();
+    assert_eq!(body["paymentMilestones"][0]["label"], "Start");
+    assert_eq!(body["paymentMilestones"][1]["percentageBasisPoints"], 7000);
+
+    let (base, rx) = mock_server(json!({
         "id": "proposal-1",
         "slug": "website",
         "title": "Website",
