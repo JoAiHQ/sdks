@@ -9,6 +9,8 @@ export type DocumentSignerInput = {
 }
 
 export type DocumentSigningSendInput = {
+  sourceMediaId?: string
+  signers?: DocumentSignerInput[]
   internalSignerId?: string
   typedSignature?: string
   signatureImage?: string

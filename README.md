@@ -222,10 +222,12 @@ println!("{:?}", quote.payment_milestones);
 ### Document signing
 
 ```ts
-// Team side: attach a PDF, collect signers and send the request
-const draft = await joai.documents.attachSigningSource(documentId, mediaId)
-await joai.documents.addSigner(documentId, { name: 'Anna', email: 'anna@example.test', role: 'external' })
-const sent = await joai.documents.sendForSigning(documentId, { typedSignature: 'Maria' })
+// Team side: attach the PDF and add signers in the same send request
+const sent = await joai.documents.sendForSigning(documentId, {
+  sourceMediaId: mediaId,
+  signers: [{ name: 'Anna', email: 'anna@example.test', role: 'external' }],
+  typedSignature: 'Maria',
+})
 
 // Public signer: no API token required
 const publicClient = createClient({ env: 'mainnet' })
@@ -243,20 +245,16 @@ const signed = await publicClient.documents.signPublic(signerToken, {
 ```rust
 use serde_json::json;
 
-let draft = client
-    .documents()
-    .attach_signing_source(json!(document_id), json!(media_id))
-    .await?;
-client
-    .documents()
-    .add_signer(
-        json!(document_id),
-        json!({"name": "Anna", "email": "anna@example.test", "role": "external"}),
-    )
-    .await?;
 let sent = client
     .documents()
-    .send_for_signing(json!(document_id), Some(json!({"typedSignature": "Maria"})))
+    .send_for_signing(
+        json!(document_id),
+        Some(json!({
+            "sourceMediaId": media_id,
+            "signers": [{"name": "Anna", "email": "anna@example.test", "role": "external"}],
+            "typedSignature": "Maria",
+        })),
+    )
     .await?;
 
 let state = public_client

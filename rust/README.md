@@ -127,20 +127,16 @@ Generated resource methods live in `src/resources/api.rs`; multipart, binary and
 ```rust
 use serde_json::json;
 
-let draft = client
-    .documents()
-    .attach_signing_source(json!(document_id), json!(media_id))
-    .await?;
-client
-    .documents()
-    .add_signer(
-        json!(document_id),
-        json!({"name": "Anna", "email": "anna@example.test", "role": "external"}),
-    )
-    .await?;
 let sent = client
     .documents()
-    .send_for_signing(json!(document_id), Some(json!({"typedSignature": "Maria"})))
+    .send_for_signing(
+        json!(document_id),
+        Some(json!({
+            "sourceMediaId": media_id,
+            "signers": [{"name": "Anna", "email": "anna@example.test", "role": "external"}],
+            "typedSignature": "Maria",
+        })),
+    )
     .await?;
 
 let state = public_client

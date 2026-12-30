@@ -14,7 +14,12 @@ it('drives the team signing workflow through the document resource', async () =>
   await documents.attachSigningSource('doc_1', 'media_1')
   await documents.addSigner('doc_1', { name: 'Anna', email: 'anna@example.test', role: 'external', title: 'Schriftführerin', signingOrder: 2 })
   await documents.getSigner('doc_1', 'signer_1')
-  await documents.sendForSigning('doc_1', { internalSignerId: 'signer_0', typedSignature: 'Maria' })
+  await documents.sendForSigning('doc_1', {
+    sourceMediaId: 'media_1',
+    signers: [{ name: 'Anna', email: 'anna@example.test', role: 'external' }],
+    internalSignerId: 'signer_0',
+    typedSignature: 'Maria',
+  })
   await documents.signInternal('doc_1', 'signer_0', { typedSignature: 'Maria', consent: true })
   await documents.rotateSignerLink('doc_1', 'signer_1')
   await documents.voidSigning('doc_1')
@@ -29,7 +34,12 @@ it('drives the team signing workflow through the document resource', async () =>
     signingOrder: 2,
   })
   expect(get).toHaveBeenNthCalledWith(2, 'documents/doc_1/signing/signers/signer_1')
-  expect(post).toHaveBeenNthCalledWith(3, 'documents/doc_1/signing/send', { internalSignerId: 'signer_0', typedSignature: 'Maria' })
+  expect(post).toHaveBeenNthCalledWith(3, 'documents/doc_1/signing/send', {
+    sourceMediaId: 'media_1',
+    signers: [{ name: 'Anna', email: 'anna@example.test', role: 'external' }],
+    internalSignerId: 'signer_0',
+    typedSignature: 'Maria',
+  })
   expect(post).toHaveBeenNthCalledWith(4, 'documents/doc_1/signing/signers/signer_0/sign', { typedSignature: 'Maria', consent: true })
   expect(post).toHaveBeenNthCalledWith(5, 'documents/doc_1/signing/signers/signer_1/link', {})
   expect(post).toHaveBeenNthCalledWith(6, 'documents/doc_1/signing/void', {})
