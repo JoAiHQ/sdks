@@ -15,10 +15,12 @@ import type { ProposalPaymentMilestone, ProposalPaymentMilestoneInput } from './
 const access = (password?: string) => password ? { headers: { 'X-Proposal-Password': password } } : undefined
 
 export type ProposalCreateInput = CoreProposalCreateInput & {
+  locale?: string
   paymentMilestones?: ProposalPaymentMilestoneInput[]
 }
 
 export type ProposalUpdateInput = CoreProposalUpdateInput & {
+  locale?: string
   paymentMilestones?: ProposalPaymentMilestoneInput[]
 }
 
