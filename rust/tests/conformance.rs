@@ -2745,8 +2745,7 @@ async fn request_conformance_6() {
         let req = rx.recv().unwrap();
         assert_eq!(req.method, "GET", "billing.orders method");
         assert_eq!(
-            req.path,
-            "/v1/orders?scope=team&page=__a1__&perPage=__a3__&search=function%20search()%20%7B%20%5Bnative%20code%5D%20%7D",
+            req.path, "/v1/orders?scope=team&page=__a1__&perPage=__a3__",
             "billing.orders path"
         );
         assert_eq!(req.body, None, "billing.orders body");
@@ -8080,8 +8079,7 @@ async fn request_conformance_20() {
         let req = rx.recv().unwrap();
         assert_eq!(req.method, "GET", "orders.list method");
         assert_eq!(
-            req.path,
-            "/v1/orders?scope=mine&page=1&perPage=10&search=function+search%28%29+%7B+%5Bnative+code%5D+%7D",
+            req.path, "/v1/orders?scope=mine&page=1&perPage=10",
             "orders.list path"
         );
         assert_eq!(req.body, None, "orders.list body");

@@ -9,9 +9,9 @@
 )]
 
 use crate::Result;
-use crate::resources::{Resource, render_json, render_url, value_string};
+use crate::resources::{Resource, enc_value, render_json, render_url, value_string};
 use crate::types::*;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 #[derive(Clone)]
 pub struct AccountingResource(pub Resource);
@@ -6212,19 +6212,36 @@ impl BillingResource {
         filters: Option<Value>,
         per_page: Option<Value>,
     ) -> Result<Vec<Order>> {
-        let url = render_url(
-            "orders?scope=team&page=__a1__&perPage=__a3__&search=function%20search()%20%7B%20%5Bnative%20code%5D%20%7D",
-            &[
-                (
-                    "__a1__",
-                    value_string(&(page.clone().unwrap_or(Value::Null))),
-                ),
-                (
-                    "__a3__",
-                    value_string(&(per_page.clone().unwrap_or(Value::Null))),
-                ),
-            ],
+        let _ = team;
+        let page = page.filter(|value| !value.is_null()).unwrap_or(json!(1));
+        let per_page = per_page
+            .filter(|value| !value.is_null())
+            .unwrap_or(json!(10));
+        let filters = filters.unwrap_or(Value::Null);
+        let mut url = format!(
+            "orders?scope=team&page={}&perPage={}",
+            enc_value(&value_string(&page)),
+            enc_value(&value_string(&per_page))
         );
+        for key in ["contactId", "couponId", "search", "approvalState"] {
+            if let Some(value) = filters
+                .get(key)
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+            {
+                url.push_str(&format!("&{key}={}", enc_value(value)));
+            }
+        }
+        if let Some(values) = filters.get("status").and_then(Value::as_array) {
+            let joined = values
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(",");
+            if !joined.is_empty() {
+                url.push_str(&format!("&status={}", enc_value(&joined)));
+            }
+        }
         self.0.request_typed("GET", &url, None).await
     }
     pub async fn order_stats(&self, team: Value) -> Result<TeamOrderStats> {
@@ -16276,7 +16293,38 @@ impl OrdersResource {
         self.0.request_typed("GET", &url, None).await
     }
     pub async fn list(&self, filters: Option<Value>) -> Result<Vec<Order>> {
-        let url = "orders?scope=mine&page=1&perPage=10&search=function+search%28%29+%7B+%5Bnative+code%5D+%7D";
+        let filters = filters.unwrap_or(Value::Null);
+        let scope = filters
+            .get("scope")
+            .and_then(Value::as_str)
+            .unwrap_or("mine");
+        let page = filters.get("page").cloned().unwrap_or(json!(1));
+        let per_page = filters.get("perPage").cloned().unwrap_or(json!(10));
+        let mut url = format!(
+            "orders?scope={}&page={}&perPage={}",
+            enc_value(scope),
+            enc_value(&value_string(&page)),
+            enc_value(&value_string(&per_page))
+        );
+        for key in ["team", "contactId", "couponId", "search", "approvalState"] {
+            if let Some(value) = filters
+                .get(key)
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+            {
+                url.push_str(&format!("&{key}={}", enc_value(value)));
+            }
+        }
+        if let Some(values) = filters.get("status").and_then(Value::as_array) {
+            let joined = values
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(",");
+            if !joined.is_empty() {
+                url.push_str(&format!("&status={}", enc_value(&joined)));
+            }
+        }
         self.0.request_typed("GET", &url, None).await
     }
     pub async fn notify(
