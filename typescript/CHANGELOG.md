@@ -1,6 +1,6 @@
 # @joai/sdk
 
-## Unreleased
+## 18.3.0
 
 ### Minor Changes
 
