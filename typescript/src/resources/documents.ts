@@ -1,4 +1,36 @@
-import type { IHttpService, Document } from '@joai/core'
+import type { Document, DocumentSigner, DocumentSignerRole, IHttpService, PublicDocumentSigningState } from '@joai/core'
+
+export type DocumentSignerInput = {
+  name: string
+  email: string
+  role?: DocumentSignerRole
+  title?: string | null
+  signingOrder?: number
+}
+
+export type DocumentSigningSendInput = {
+  internalSignerId?: string
+  typedSignature?: string
+  signatureImage?: string
+}
+
+export type DocumentSignatureInput = {
+  typedSignature?: string
+  signatureImage?: string
+  consent: boolean
+}
+
+export type PublicDocumentSignatureInput = DocumentSignatureInput & {
+  otp?: string
+}
+
+export type DocumentSigningLinkResult = {
+  url: string
+}
+
+export type DocumentSigningOtpResult = {
+  sent: boolean
+}
 
 export class DocumentsResource {
   constructor(private readonly http: IHttpService) {}
@@ -49,5 +81,49 @@ export class DocumentsResource {
 
   uploadFile(agentUuid: string, name: string, document: string[]) {
     return this.http.post<Document>('documents/upload', { agent: agentUuid, name, document })
+  }
+
+  getSigning(id: string) {
+    return this.http.get<Document>(`documents/${id}/signing`)
+  }
+
+  attachSigningSource(id: string, mediaId: string) {
+    return this.http.post<Document>(`documents/${id}/signing/source`, { mediaId })
+  }
+
+  addSigner(id: string, data: DocumentSignerInput) {
+    return this.http.post<Document>(`documents/${id}/signing/signers`, data)
+  }
+
+  getSigner(id: string, signerId: string) {
+    return this.http.get<DocumentSigner>(`documents/${id}/signing/signers/${signerId}`)
+  }
+
+  sendForSigning(id: string, data: DocumentSigningSendInput = {}) {
+    return this.http.post<Document>(`documents/${id}/signing/send`, data)
+  }
+
+  signInternal(id: string, signerId: string, data: DocumentSignatureInput) {
+    return this.http.post<Document>(`documents/${id}/signing/signers/${signerId}/sign`, data)
+  }
+
+  rotateSignerLink(id: string, signerId: string) {
+    return this.http.post<DocumentSigningLinkResult>(`documents/${id}/signing/signers/${signerId}/link`, {})
+  }
+
+  voidSigning(id: string) {
+    return this.http.post<Document>(`documents/${id}/signing/void`, {})
+  }
+
+  getSigningState(token: string) {
+    return this.http.get<PublicDocumentSigningState>(`documents/signing/${encodeURIComponent(token)}`)
+  }
+
+  requestSigningOtp(token: string) {
+    return this.http.post<DocumentSigningOtpResult>(`documents/signing/${encodeURIComponent(token)}/otp`, {})
+  }
+
+  signPublic(token: string, data: PublicDocumentSignatureInput) {
+    return this.http.post<PublicDocumentSigningState>(`documents/signing/${encodeURIComponent(token)}/sign`, data)
   }
 }

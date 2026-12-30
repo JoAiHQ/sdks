@@ -11,7 +11,7 @@ Every API method exists in both languages with enforced cross-language parity.
 | [`@joai/sdk`](./typescript) | TypeScript / JavaScript | Node.js 20+, modern browsers, edge runtimes | `@joai/sdk`, `@joai/sdk/bff`, `@joai/sdk/server` |
 | [`joai-sdk`](./rust) | Rust | Tokio async | `joai_sdk` |
 
-Current surface: **86 resources / 859 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
+Current surface: **86 resources / 871 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
 
 ## Installation
 
@@ -217,6 +217,63 @@ let rescheduled = client
     )
     .await?;
 println!("{:?}", quote.payment_milestones);
+```
+
+### Document signing
+
+```ts
+// Team side: attach a PDF, collect signers and send the request
+const draft = await joai.documents.attachSigningSource(documentId, mediaId)
+await joai.documents.addSigner(documentId, { name: 'Anna', email: 'anna@example.test', role: 'external' })
+const sent = await joai.documents.sendForSigning(documentId, { typedSignature: 'Maria' })
+
+// Public signer: no API token required
+const publicClient = createClient({ env: 'mainnet' })
+const state = await publicClient.documents.getSigningState(signerToken)
+await publicClient.documents.requestSigningOtp(signerToken)
+const signed = await publicClient.documents.signPublic(signerToken, {
+  otp: '123456',
+  typedSignature: 'Anna',
+  consent: true,
+})
+```
+
+### Document signing
+
+```rust
+use serde_json::json;
+
+let draft = client
+    .documents()
+    .attach_signing_source(json!(document_id), json!(media_id))
+    .await?;
+client
+    .documents()
+    .add_signer(
+        json!(document_id),
+        json!({"name": "Anna", "email": "anna@example.test", "role": "external"}),
+    )
+    .await?;
+let sent = client
+    .documents()
+    .send_for_signing(json!(document_id), Some(json!({"typedSignature": "Maria"})))
+    .await?;
+
+let state = public_client
+    .documents()
+    .get_signing_state(json!(signer_token))
+    .await?;
+public_client
+    .documents()
+    .request_signing_otp(json!(signer_token))
+    .await?;
+let signed = public_client
+    .documents()
+    .sign_public(
+        json!(signer_token),
+        json!({"otp": "123456", "typedSignature": "Anna", "consent": true}),
+    )
+    .await?;
 ```
 
 ## Repository layout

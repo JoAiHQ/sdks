@@ -6513,6 +6513,16 @@ pub struct Document {
     pub url: Option<String>,
     #[serde(default, rename = "archivedAt")]
     pub archived_at: Option<String>,
+    #[serde(default, rename = "signingStatus")]
+    pub signing_status: Option<DocumentSigningStatus>,
+    #[serde(default, rename = "sourceSha256")]
+    pub source_sha256: Option<String>,
+    #[serde(default, rename = "sourceMediaId")]
+    pub source_media_id: Option<String>,
+    #[serde(default, rename = "sealedMediaId")]
+    pub sealed_media_id: Option<String>,
+    #[serde(default)]
+    pub signers: Option<Vec<DocumentSigner>>,
     #[serde(default)]
     pub team: Option<Team>,
     #[serde(
@@ -6523,6 +6533,130 @@ pub struct Document {
     pub created_at: String,
     #[serde(default, rename = "updatedAt")]
     pub updated_at: Option<String>,
+}
+
+pub type DocumentSigningStatus = String;
+pub type DocumentSignerRole = String;
+pub type DocumentSignerStatus = String;
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DocumentSigner {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub id: String,
+    #[serde(default, rename = "contactId")]
+    pub contact_id: Option<String>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub role: DocumentSignerRole,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub email: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "signingOrder"
+    )]
+    pub signing_order: f64,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub status: DocumentSignerStatus,
+    #[serde(default, rename = "signedAt")]
+    pub signed_at: Option<String>,
+    #[serde(default, rename = "signatureLevel")]
+    pub signature_level: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default, rename = "hasActiveLink")]
+    pub has_active_link: Option<bool>,
+    #[serde(default, rename = "otpExpiresAt")]
+    pub otp_expires_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PublicDocumentSigningState {
+    pub document: PublicDocumentSigningDocument,
+    pub signer: PublicDocumentSigningSigner,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub signers: Vec<PublicDocumentSigningSignerSummary>,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "previewUrl"
+    )]
+    pub preview_url: String,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "sealedAvailable"
+    )]
+    pub sealed_available: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PublicDocumentSigningDocument {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub name: String,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "signingStatus"
+    )]
+    pub signing_status: DocumentSigningStatus,
+    #[serde(default, rename = "sourceSha256")]
+    pub source_sha256: Option<String>,
+    #[serde(default, rename = "teamName")]
+    pub team_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PublicDocumentSigningSigner {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub id: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub name: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub email: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub role: DocumentSignerRole,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub status: DocumentSignerStatus,
+    #[serde(default, rename = "signedAt")]
+    pub signed_at: Option<String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "otpRequired"
+    )]
+    pub otp_required: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PublicDocumentSigningSignerSummary {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub role: DocumentSignerRole,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub status: DocumentSignerStatus,
+    #[serde(default, rename = "signedAt")]
+    pub signed_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DocumentSigningLinkResult {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DocumentSigningOtpResult {
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub sent: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

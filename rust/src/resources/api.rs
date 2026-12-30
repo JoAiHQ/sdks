@@ -11050,6 +11050,109 @@ impl DocumentsResource {
         );
         self.0.request_typed("PUT", &url, Some(render_json(serde_json::from_str("{\"title\":\"__a1_title__\",\"content\":\"__a1_content__\",\"public\":\"__a1_public__\",\"archived\":\"__a1_archived__\",\"password\":\"__a1_password__\",\"clearPassword\":\"__a1_clearPassword__\",\"meta\":\"__a1_meta__\"}").unwrap_or(Value::Null), &[("__a1_title__", (data.clone()).get("title").cloned().unwrap_or(Value::Null)), ("__a1_content__", (data.clone()).get("content").cloned().unwrap_or(Value::Null)), ("__a1_public__", (data.clone()).get("public").cloned().unwrap_or(Value::Null)), ("__a1_archived__", (data.clone()).get("archived").cloned().unwrap_or(Value::Null)), ("__a1_password__", (data.clone()).get("password").cloned().unwrap_or(Value::Null)), ("__a1_clearPassword__", (data.clone()).get("clearPassword").cloned().unwrap_or(Value::Null)), ("__a1_meta__", (data.clone()).get("meta").cloned().unwrap_or(Value::Null))]))).await
     }
+    pub async fn get_signing(&self, id: Value) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing",
+            &[("__a0__", value_string(&(id.clone())))],
+        );
+        self.0.request_typed("GET", &url, None).await
+    }
+    pub async fn attach_signing_source(&self, id: Value, media_id: Value) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing/source",
+            &[("__a0__", value_string(&(id.clone())))],
+        );
+        self.0
+            .request_typed("POST", &url, Some(json!({ "mediaId": media_id })))
+            .await
+    }
+    pub async fn add_signer(&self, id: Value, data: Value) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing/signers",
+            &[("__a0__", value_string(&(id.clone())))],
+        );
+        self.0.request_typed("POST", &url, Some(data)).await
+    }
+    pub async fn get_signer(&self, id: Value, signer_id: Value) -> Result<DocumentSigner> {
+        let url = render_url(
+            "documents/__a0__/signing/signers/__a1__",
+            &[
+                ("__a0__", value_string(&(id.clone()))),
+                ("__a1__", value_string(&(signer_id.clone()))),
+            ],
+        );
+        self.0.request_typed("GET", &url, None).await
+    }
+    pub async fn send_for_signing(&self, id: Value, data: Option<Value>) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing/send",
+            &[("__a0__", value_string(&(id.clone())))],
+        );
+        self.0
+            .request_typed("POST", &url, Some(data.unwrap_or_else(|| json!({}))))
+            .await
+    }
+    pub async fn sign_internal(
+        &self,
+        id: Value,
+        signer_id: Value,
+        data: Value,
+    ) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing/signers/__a1__/sign",
+            &[
+                ("__a0__", value_string(&(id.clone()))),
+                ("__a1__", value_string(&(signer_id.clone()))),
+            ],
+        );
+        self.0.request_typed("POST", &url, Some(data)).await
+    }
+    pub async fn rotate_signer_link(
+        &self,
+        id: Value,
+        signer_id: Value,
+    ) -> Result<DocumentSigningLinkResult> {
+        let url = render_url(
+            "documents/__a0__/signing/signers/__a1__/link",
+            &[
+                ("__a0__", value_string(&(id.clone()))),
+                ("__a1__", value_string(&(signer_id.clone()))),
+            ],
+        );
+        self.0.request_typed("POST", &url, Some(json!({}))).await
+    }
+    pub async fn void_signing(&self, id: Value) -> Result<Document> {
+        let url = render_url(
+            "documents/__a0__/signing/void",
+            &[("__a0__", value_string(&(id.clone())))],
+        );
+        self.0.request_typed("POST", &url, Some(json!({}))).await
+    }
+    pub async fn get_signing_state(&self, token: Value) -> Result<PublicDocumentSigningState> {
+        let url = render_url(
+            "documents/signing/__a0__",
+            &[("__a0__", value_string(&(token.clone())))],
+        );
+        self.0.request_typed("GET", &url, None).await
+    }
+    pub async fn request_signing_otp(&self, token: Value) -> Result<DocumentSigningOtpResult> {
+        let url = render_url(
+            "documents/signing/__a0__/otp",
+            &[("__a0__", value_string(&(token.clone())))],
+        );
+        self.0.request_typed("POST", &url, Some(json!({}))).await
+    }
+    pub async fn sign_public(
+        &self,
+        token: Value,
+        data: Value,
+    ) -> Result<PublicDocumentSigningState> {
+        let url = render_url(
+            "documents/signing/__a0__/sign",
+            &[("__a0__", value_string(&(token.clone())))],
+        );
+        self.0.request_typed("POST", &url, Some(data)).await
+    }
     pub async fn upload_file(
         &self,
         agent_uuid: Value,

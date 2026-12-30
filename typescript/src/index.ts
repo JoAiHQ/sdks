@@ -184,7 +184,15 @@ export { ChangelogResource } from './resources/changelog.ts'
 export { ContactsResource } from './resources/contacts.ts'
 export { ContractsResource } from './resources/contracts.ts'
 export { DistributionResource } from './resources/distribution.ts'
-export { DocumentsResource } from './resources/documents.ts'
+export {
+  DocumentsResource,
+  type DocumentSignerInput,
+  type DocumentSigningSendInput,
+  type DocumentSignatureInput,
+  type PublicDocumentSignatureInput,
+  type DocumentSigningLinkResult,
+  type DocumentSigningOtpResult,
+} from './resources/documents.ts'
 export { FlowsResource } from './resources/flows.ts'
 export { FollowsResource } from './resources/follows.ts'
 export { GoalsResource } from './resources/goals.ts'

@@ -135,6 +135,25 @@ const rescheduled = await joai.orders.updatePaymentSchedule('quote_1', [
 ])
 ```
 
+### Document signing
+
+```ts
+// Team side: attach a PDF, collect signers and send the request
+const draft = await joai.documents.attachSigningSource(documentId, mediaId)
+await joai.documents.addSigner(documentId, { name: 'Anna', email: 'anna@example.test', role: 'external' })
+const sent = await joai.documents.sendForSigning(documentId, { typedSignature: 'Maria' })
+
+// Public signer: no API token required
+const publicClient = createClient({ env: 'mainnet' })
+const state = await publicClient.documents.getSigningState(signerToken)
+await publicClient.documents.requestSigningOtp(signerToken)
+const signed = await publicClient.documents.signPublic(signerToken, {
+  otp: '123456',
+  typedSignature: 'Anna',
+  consent: true,
+})
+```
+
 ### Hosted auth and PKCE
 
 ```ts

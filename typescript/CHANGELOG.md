@@ -1,5 +1,11 @@
 # @joai/sdk
 
+## Unreleased
+
+### Minor Changes
+
+- Add document signing methods: team signing state, source attachment, signers, sending, internal signing, signer links, voiding, plus public signing state, OTP requests and public signing.
+
 ## 18.2.1
 
 ### Patch Changes
