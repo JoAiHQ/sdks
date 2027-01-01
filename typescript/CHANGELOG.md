@@ -1,5 +1,11 @@
 # @joai/sdk
 
+## 18.4.0
+
+### Minor Changes
+
+- Add wallet signing methods and types for document signing: `requestPublicWalletChallenge` and `createWalletChallenge` plus the wallet signature proof and challenge types, and a `wallet` proof on `DocumentSignatureInput` / `PublicDocumentSignatureInput`.
+
 ## 18.3.0
 
 ### Minor Changes
