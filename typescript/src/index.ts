@@ -193,6 +193,7 @@ export {
   type DocumentSigningLinkResult,
   type DocumentSigningOtpResult,
 } from './resources/documents.ts'
+export type { WalletSignatureProof, WalletSigningChallenge, WalletSigningChallengeInput } from '@joai/core'
 export { FlowsResource } from './resources/flows.ts'
 export { FollowsResource } from './resources/follows.ts'
 export { GoalsResource } from './resources/goals.ts'

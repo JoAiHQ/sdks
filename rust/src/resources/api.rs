@@ -11107,6 +11107,21 @@ impl DocumentsResource {
         );
         self.0.request_typed("POST", &url, Some(data)).await
     }
+    pub async fn create_wallet_challenge(
+        &self,
+        id: Value,
+        signer_id: Value,
+        data: Value,
+    ) -> Result<WalletSigningChallenge> {
+        let url = render_url(
+            "documents/__a0__/signing/signers/__a1__/wallet/challenge",
+            &[
+                ("__a0__", value_string(&(id.clone()))),
+                ("__a1__", value_string(&(signer_id.clone()))),
+            ],
+        );
+        self.0.request_typed("POST", &url, Some(data)).await
+    }
     pub async fn rotate_signer_link(
         &self,
         id: Value,
@@ -11141,6 +11156,17 @@ impl DocumentsResource {
             &[("__a0__", value_string(&(token.clone())))],
         );
         self.0.request_typed("POST", &url, Some(json!({}))).await
+    }
+    pub async fn request_public_wallet_challenge(
+        &self,
+        token: Value,
+        data: Value,
+    ) -> Result<WalletSigningChallenge> {
+        let url = render_url(
+            "documents/signing/__a0__/wallet/challenge",
+            &[("__a0__", value_string(&(token.clone())))],
+        );
+        self.0.request_typed("POST", &url, Some(data)).await
     }
     pub async fn sign_public(
         &self,

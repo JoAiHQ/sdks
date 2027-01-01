@@ -156,6 +156,8 @@ const signed = await publicClient.documents.signPublic(signerToken, {
 })
 ```
 
+Crypto wallet signing is available when the **Wallets** app is installed on the team. Request a challenge with `documents.createWalletChallenge` / `documents.requestPublicWalletChallenge`, sign its message with the wallet, and submit the returned `{ chain, address, signature, challengeId }` proof. Supported chains: MultiversX, Ethereum, Base, Arbitrum and Solana.
+
 ### Hosted auth and PKCE
 
 ```ts

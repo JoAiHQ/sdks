@@ -88,7 +88,7 @@ fn client(base: &str) -> JoAiClient {
 
 #[tokio::test]
 async fn signing_workflow_matches_ts_contract() {
-    let (base, rx) = mock_server(8);
+    let (base, rx) = mock_server(9);
     let client = client(&base);
     let documents = client.documents();
 
@@ -139,6 +139,19 @@ async fn signing_workflow_matches_ts_contract() {
     );
 
     documents
+        .create_wallet_challenge(
+            json!("doc_1"),
+            json!("signer_0"),
+            json!({ "chain": "ethereum", "address": "0xabc" }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rx.recv().unwrap().path,
+        "/v1/documents/doc_1/signing/signers/signer_0/wallet/challenge"
+    );
+
+    documents
         .rotate_signer_link(json!("doc_1"), json!("signer_1"))
         .await
         .unwrap();
@@ -153,7 +166,7 @@ async fn signing_workflow_matches_ts_contract() {
 
 #[tokio::test]
 async fn public_signing_matches_ts_contract() {
-    let (base, rx) = mock_server(4);
+    let (base, rx) = mock_server(5);
     let client = client(&base);
     let documents = client.documents();
 
@@ -173,6 +186,18 @@ async fn public_signing_matches_ts_contract() {
     let req = rx.recv().unwrap();
     assert_eq!(req.path, "/v1/documents/signing/token%2Fa%20b/otp");
     assert_eq!(req.body, Some(json!({})));
+
+    documents
+        .request_public_wallet_challenge(
+            json!("token/a b"),
+            json!({ "chain": "solana", "address": "abc" }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rx.recv().unwrap().path,
+        "/v1/documents/signing/token%2Fa%20b/wallet/challenge"
+    );
 
     documents
         .sign_public(

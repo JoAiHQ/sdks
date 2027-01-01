@@ -1,4 +1,13 @@
-import type { Document, DocumentSigner, DocumentSignerRole, IHttpService, PublicDocumentSigningState } from '@joai/core'
+import type {
+  Document,
+  DocumentSigner,
+  DocumentSignerRole,
+  IHttpService,
+  PublicDocumentSigningState,
+  WalletSignatureProof,
+  WalletSigningChallenge,
+  WalletSigningChallengeInput,
+} from '@joai/core'
 
 export type DocumentSignerInput = {
   name: string
@@ -6,6 +15,9 @@ export type DocumentSignerInput = {
   role?: DocumentSignerRole
   title?: string | null
   signingOrder?: number
+  walletRequired?: boolean
+  walletChain?: string
+  walletAddress?: string
 }
 
 export type DocumentSigningSendInput = {
@@ -19,6 +31,7 @@ export type DocumentSigningSendInput = {
 export type DocumentSignatureInput = {
   typedSignature?: string
   signatureImage?: string
+  wallet?: WalletSignatureProof
   consent: boolean
 }
 
@@ -109,6 +122,10 @@ export class DocumentsResource {
     return this.http.post<Document>(`documents/${id}/signing/signers/${signerId}/sign`, data)
   }
 
+  createWalletChallenge(id: string, signerId: string, data: WalletSigningChallengeInput) {
+    return this.http.post<WalletSigningChallenge>(`documents/${id}/signing/signers/${signerId}/wallet/challenge`, data)
+  }
+
   rotateSignerLink(id: string, signerId: string) {
     return this.http.post<DocumentSigningLinkResult>(`documents/${id}/signing/signers/${signerId}/link`, {})
   }
@@ -123,6 +140,10 @@ export class DocumentsResource {
 
   requestSigningOtp(token: string) {
     return this.http.post<DocumentSigningOtpResult>(`documents/signing/${encodeURIComponent(token)}/otp`, {})
+  }
+
+  requestPublicWalletChallenge(token: string, data: WalletSigningChallengeInput) {
+    return this.http.post<WalletSigningChallenge>(`documents/signing/${encodeURIComponent(token)}/wallet/challenge`, data)
   }
 
   signPublic(token: string, data: PublicDocumentSignatureInput) {

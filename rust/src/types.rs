@@ -6565,6 +6565,18 @@ pub struct DocumentSigner {
     pub signed_at: Option<String>,
     #[serde(default, rename = "signatureLevel")]
     pub signature_level: Option<String>,
+    #[serde(default, rename = "signatureMethod")]
+    pub signature_method: Option<String>,
+    #[serde(default, rename = "walletRequired")]
+    pub wallet_required: Option<bool>,
+    #[serde(default, rename = "walletChain")]
+    pub wallet_chain: Option<String>,
+    #[serde(default, rename = "walletAddress")]
+    pub wallet_address: Option<String>,
+    #[serde(default, rename = "hasWalletSignature")]
+    pub has_wallet_signature: Option<bool>,
+    #[serde(default, rename = "walletMessageHash")]
+    pub wallet_message_hash: Option<String>,
     #[serde(default)]
     pub provider: Option<String>,
     #[serde(default, rename = "hasActiveLink")]
@@ -6579,6 +6591,8 @@ pub struct PublicDocumentSigningState {
     pub signer: PublicDocumentSigningSigner,
     #[serde(default, deserialize_with = "crate::types::null_as_default")]
     pub signers: Vec<PublicDocumentSigningSignerSummary>,
+    #[serde(default, rename = "walletSigning")]
+    pub wallet_signing: Option<PublicDocumentWalletSigning>,
     #[serde(
         default,
         deserialize_with = "crate::types::null_as_default",
@@ -6631,6 +6645,60 @@ pub struct PublicDocumentSigningSigner {
         rename = "otpRequired"
     )]
     pub otp_required: bool,
+    #[serde(default, rename = "emailOtpAvailable")]
+    pub email_otp_available: Option<bool>,
+    #[serde(default, rename = "walletRequired")]
+    pub wallet_required: Option<bool>,
+    #[serde(default, rename = "walletChain")]
+    pub wallet_chain: Option<String>,
+    #[serde(default, rename = "walletAddress")]
+    pub wallet_address: Option<String>,
+    #[serde(default, rename = "signatureMethod")]
+    pub signature_method: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct PublicDocumentWalletSigning {
+    pub enabled: bool,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub chains: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct WalletSignatureProof {
+    pub chain: String,
+    pub address: String,
+    pub signature: String,
+    #[serde(rename = "challengeId")]
+    pub challenge_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct WalletSigningChallengeInput {
+    pub chain: String,
+    pub address: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct WalletSigningChallenge {
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "challengeId"
+    )]
+    pub challenge_id: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub message: String,
+    #[serde(
+        default,
+        deserialize_with = "crate::types::null_as_default",
+        rename = "expiresAt"
+    )]
+    pub expires_at: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub chain: String,
+    #[serde(default, deserialize_with = "crate::types::null_as_default")]
+    pub address: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

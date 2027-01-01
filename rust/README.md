@@ -156,6 +156,8 @@ let signed = public_client
     .await?;
 ```
 
+Crypto wallet signing is available when the **Wallets** app is installed on the team. Request a challenge with `documents().create_wallet_challenge(...)` or `documents().request_public_wallet_challenge(...)`, sign its message with the wallet, and submit the returned `{ chain, address, signature, challengeId }` proof.
+
 ### Error handling
 
 Methods return `joai_sdk::Result<T>`:
